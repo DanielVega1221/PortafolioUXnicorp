@@ -49,15 +49,32 @@ const sections = [
   },
   {
     title: "2. Datos que recopilamos",
-    body: `Podemos recopilar los siguientes datos:\n\n• Datos que vos nos proporcionás voluntariamente a través del formulario de contacto (nombre, email, descripción del proyecto).\n• Si hacés el UX Score y pedís recibir el resumen, nos compartís tu email y las respuestas del test (puntaje, áreas evaluadas y prioridades).\n• Datos de navegación recopilados automáticamente a través de Google Analytics (páginas visitadas, tiempo de sesión, país de origen, dispositivo). Estos datos son anónimos y agregados.\n• Datos técnicos (dirección IP y señales del navegador) procesados por Cloudflare Turnstile al enviar un formulario, con el único fin de verificar que no sea un envío automatizado.`,
+    body: `Podemos recopilar los siguientes datos:
+
+• Datos que vos nos proporcionás voluntariamente a través del formulario de contacto (nombre, email, tipo de proyecto, descripción del proyecto y la página desde la que nos escribís).
+• Si completás el UX Score, el diagnóstico se genera y se muestra en pantalla. Solo si elegís pedir una revisión completa y enviás el formulario de contacto, se incluirán en tu consulta el resultado y las respuestas del diagnóstico (puntaje, áreas evaluadas y prioridades), junto con los datos que completes en el formulario.
+• Datos de navegación recopilados automáticamente a través de Google Analytics (páginas visitadas, tiempo de sesión, país de origen, dispositivo). Estos datos son anónimos y agregados.
+• Datos técnicos (dirección IP y señales del navegador) procesados por Cloudflare Turnstile al enviar un formulario, con el único fin de verificar que no sea un envío automatizado.`
   },
   {
     title: "3. Finalidad del tratamiento",
-    body: `Los datos personales que nos proporcionás se utilizan exclusivamente para:\n\n• Responder a tu consulta o solicitud de presupuesto.\n• Contactarte en relación con el proyecto que nos describiste.\n• Enviarte un mail de confirmación con información sobre nosotros y nuestros servicios, cuando elegís que te respondamos por email.\n\nLos datos de navegación se utilizan para analizar el uso del sitio web y mejorar su contenido y experiencia de usuario.`,
+    body: `Los datos personales que nos proporcionás se utilizan exclusivamente para:
+
+• Responder a tu consulta o solicitud de presupuesto.
+• Contactarte en relación con el proyecto que nos describiste.
+• Enviarte un mail de confirmación con información sobre nosotros y nuestros servicios, cuando elegís que te respondamos por email.
+
+Si elegís WhatsApp, el mensaje se arma en tu dispositivo y se abre WhatsApp con el texto precargado; en ese caso no se envía al servidor de UXnicorp, salvo que luego nos contactes por otro medio.
+
+Los datos de navegación se utilizan para analizar el uso del sitio web y mejorar su contenido y experiencia de usuario.`
   },
   {
     title: "4. Cookies y Google Analytics",
-    body: `Este sitio utiliza Google Analytics, un servicio de analítica web proporcionado por Google LLC. Google Analytics emplea cookies propias para recopilar información de forma anónima sobre el comportamiento de los usuarios en el sitio.\n\nPodés optar por no ser rastreado a través del banner de cookies que aparece al ingresar al sitio por primera vez, o en cualquier momento desde el enlace "Preferencias de cookies" en el pie de página.\n\nMás información sobre cómo Google trata los datos: https://policies.google.com/privacy`,
+    body: `Este sitio utiliza Google Analytics, un servicio de analítica web proporcionado por Google LLC. Google Analytics emplea cookies propias para recopilar información de forma anónima sobre el comportamiento de los usuarios en el sitio.
+
+Podés aceptar o rechazar las cookies analíticas desde el banner que aparece al ingresar al sitio por primera vez. Si querés cambiar tu elección más adelante, podés borrar los datos del sitio en tu navegador y el banner volverá a mostrarse.
+
+Más información sobre cómo Google trata los datos: https://policies.google.com/privacy`
   },
   {
     title: "5. Base legal",
@@ -65,11 +82,11 @@ const sections = [
   },
   {
     title: "6. Conservación de datos",
-    body: `Los datos personales se conservan durante el tiempo necesario para gestionar tu consulta. Los datos de analítica son conservados por Google según sus propias políticas de retención.`,
+    body: `No almacenamos tus datos en una base de datos propia. La información que nos enviás por el formulario de contacto se recibe por correo electrónico y se conserva en nuestros buzones y en los proveedores que intervienen en la entrega el tiempo necesario para gestionar tu consulta. Los datos de analítica son conservados por Google según sus propias políticas de retención.`
   },
   {
     title: "7. Compartición de datos con terceros",
-    body: `No vendemos ni cedemos tus datos a terceros. Para entregar los emails del formulario de contacto y del UX Score usamos un proveedor de envío de correo (Resend), que actúa como encargado del tratamiento. Para proteger los formularios contra envíos automatizados usamos Cloudflare Turnstile, que procesa tu dirección IP y señales técnicas del navegador con el único fin de distinguir personas de bots; no se usa para publicidad ni se cruza con otros datos. Los terceros que pueden acceder a datos son Google LLC (mediante Google Analytics), Resend y Cloudflare, cada uno bajo su propia política de privacidad y cumplimiento normativo.`,
+    body: `No vendemos ni cedemos tus datos a terceros. Para entregar los emails del formulario de contacto usamos un proveedor de envío de correo (Resend), que actúa como encargado del tratamiento. Para proteger los formularios contra envíos automatizados usamos Cloudflare Turnstile, que procesa tu dirección IP y señales técnicas del navegador con el único fin de distinguir personas de bots; no se usa para publicidad ni se cruza con otros datos. Los terceros que pueden acceder a datos son Google LLC (mediante Google Analytics), Resend y Cloudflare, cada uno bajo su propia política de privacidad y cumplimiento normativo.`
   },
   {
     title: "8. Tus derechos",
@@ -102,7 +119,7 @@ export default function PoliticaPrivacidadPage() {
           Política de Privacidad
         </h1>
         <p className="mt-3 text-sm text-gray-500">
-          Última actualización: noviembre de 2026
+          Última actualización: diciembre de 2026
         </p>
         <p className="mt-5 text-base leading-relaxed text-gray-600">
           En UXnicorp nos tomamos en serio la privacidad de quienes visitan nuestro

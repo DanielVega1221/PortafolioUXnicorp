@@ -49,15 +49,32 @@ const sections = [
   },
   {
     title: "2. Data We Collect",
-    body: `We may collect the following data:\n\n• Data you voluntarily provide through the contact form (name, email, project description).\n• If you take the UX Score and ask to receive the summary, you share your email and your test answers (score, evaluated areas and priorities) with us.\n• Navigation data collected automatically via Google Analytics (pages visited, session duration, country of origin, device). This data is anonymous and aggregated.\n• Technical data (IP address and browser signals) processed by Cloudflare Turnstile when you submit a form, for the sole purpose of verifying the submission is not automated.`,
+    body: `We may collect the following data:
+
+• Data you voluntarily provide through the contact form (name, email, project type, project description, and the page you contacted us from).
+• If you complete the UX Score, the diagnosis is generated and shown on screen. Only if you choose to request a full review and submit the contact form, the diagnosis result and answers (score, evaluated areas and priorities) will be included in your enquiry, together with the data you fill in the form.
+• Navigation data collected automatically via Google Analytics (pages visited, session duration, country of origin, device). This data is anonymous and aggregated.
+• Technical data (IP address and browser signals) processed by Cloudflare Turnstile when you submit a form, for the sole purpose of verifying the submission is not automated.`
   },
   {
     title: "3. Purpose of Processing",
-    body: `Personal data you provide is used exclusively to:\n\n• Respond to your enquiry or project request.\n• Contact you regarding the project you described.\n• Send you a confirmation email with information about us and our services, when you choose to be contacted by email.\n\nNavigation data is used to analyse website usage and improve content and user experience.`,
+    body: `Personal data you provide is used exclusively to:
+
+• Respond to your enquiry or project request.
+• Contact you regarding the project you described.
+• Send you a confirmation email with information about us and our services, when you choose to be contacted by email.
+
+If you choose WhatsApp, the message is composed on your device and WhatsApp opens with the pre-filled text; in that case it is not sent to UXnicorp's server unless you later contact us by another means.
+
+Navigation data is used to analyse website usage and improve content and user experience.`
   },
   {
     title: "4. Cookies and Google Analytics",
-    body: `This site uses Google Analytics, a web analytics service provided by Google LLC. Google Analytics uses first-party cookies to anonymously collect information about user behaviour on the site.\n\nYou can opt out of tracking via the cookie banner that appears on your first visit, or at any time using the "Cookie preferences" link in the footer.\n\nMore information on how Google handles data: https://policies.google.com/privacy`,
+    body: `This site uses Google Analytics, a web analytics service provided by Google LLC. Google Analytics uses first-party cookies to anonymously collect information about user behaviour on the site.
+
+You can accept or reject analytics cookies through the banner shown on your first visit. If you want to change your choice later, you can clear the site data in your browser and the banner will appear again.
+
+More information on how Google handles data: https://policies.google.com/privacy`
   },
   {
     title: "5. Legal Basis",
@@ -65,11 +82,11 @@ const sections = [
   },
   {
     title: "6. Data Retention",
-    body: `Personal data is retained for the time necessary to handle your enquiry. Analytics data is retained by Google according to their own retention policies.`,
+    body: `We do not store your data in our own database. The information you send through the contact form is received by email and kept in our mailboxes and in the providers involved in delivery for as long as needed to handle your enquiry. Analytics data is retained by Google according to their own retention policies.`
   },
   {
     title: "7. Sharing Data with Third Parties",
-    body: `We do not sell or share your data with third parties. To deliver the emails from the contact form and the UX Score we use an email delivery provider (Resend) acting as a data processor. To protect the forms against automated submissions we use Cloudflare Turnstile, which processes your IP address and technical browser signals for the sole purpose of distinguishing people from bots; it is not used for advertising or combined with other data. The third parties that may access data are Google LLC (via Google Analytics), Resend and Cloudflare, each under their own privacy policies and regulatory compliance.`,
+    body: `We do not sell or share your data with third parties. To deliver the emails from the contact form we use an email delivery provider (Resend) acting as a data processor. To protect the forms against automated submissions we use Cloudflare Turnstile, which processes your IP address and technical browser signals for the sole purpose of distinguishing people from bots; it is not used for advertising or combined with other data. The third parties that may access data are Google LLC (via Google Analytics), Resend and Cloudflare, each under their own privacy policies and regulatory compliance.`
   },
   {
     title: "8. Your Rights",
@@ -101,7 +118,7 @@ export default function PrivacyPolicyPage() {
         >
           Privacy Policy
         </h1>
-        <p className="mt-3 text-sm text-gray-500">Last updated: November 2026</p>
+        <p className="mt-3 text-sm text-gray-500">Last updated: December 2026</p>
         <p className="mt-5 text-base leading-relaxed text-gray-600">
           At UXnicorp we take the privacy of our visitors seriously. This policy
           explains what data we collect, how we use it, and what your rights are.
