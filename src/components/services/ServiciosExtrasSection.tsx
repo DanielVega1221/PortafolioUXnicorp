@@ -87,7 +87,7 @@ export default function ServiciosExtrasSection({ locale }: { locale: Locale }) {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))",
           gap: "1rem",
         }}
       >
@@ -143,7 +143,7 @@ export default function ServiciosExtrasSection({ locale }: { locale: Locale }) {
                 key={item}
                 style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontSize: "0.8rem", color: "#374151" }}
               >
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
                   <circle cx="6" cy="6" r="5" fill="rgba(138,80,80,0.12)" />
                   <path d="M3.5 6l1.75 1.75L8.5 4" stroke="#8a5050" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
@@ -172,7 +172,7 @@ export default function ServiciosExtrasSection({ locale }: { locale: Locale }) {
             }}
           >
             {c.planCuidado.cta}
-            <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+            <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none">
               <path d="M1.5 5h7M6 2.5l2.5 2.5L6 7.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </TransitionLink>
@@ -230,7 +230,7 @@ export default function ServiciosExtrasSection({ locale }: { locale: Locale }) {
                 key={item}
                 style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontSize: "0.8rem", color: "#374151" }}
               >
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
                   <circle cx="6" cy="6" r="5" fill="rgba(58,124,196,0.12)" />
                   <path d="M3.5 6l1.75 1.75L8.5 4" stroke="#3a7cc4" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
@@ -258,7 +258,7 @@ export default function ServiciosExtrasSection({ locale }: { locale: Locale }) {
             }}
           >
             {c.referidos.cta}
-            <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+            <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none">
               <path d="M1.5 5h7M6 2.5l2.5 2.5L6 7.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </TransitionLink>
@@ -344,7 +344,7 @@ export default function ServiciosExtrasSection({ locale }: { locale: Locale }) {
             }}
           >
             {c.garantia.cta}
-            <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+            <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none">
               <path d="M1.5 5h7M6 2.5l2.5 2.5L6 7.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </TransitionLink>

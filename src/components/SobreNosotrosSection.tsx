@@ -1,25 +1,6 @@
-"use client";
-
-import { motion } from "framer-motion";
 import Image from "next/image";
 import TransitionLink from "@/components/TransitionLink";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
-
-const sectionVariants = {
-  hidden: { opacity: 0, y: 32 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } },
-};
-
-const colListVariants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.16 } },
-};
-
-const colVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } },
-};
+import { revealDelay } from "@/lib/reveal";
 
 const MANIFESTO = [
   {
@@ -41,13 +22,10 @@ const MANIFESTO = [
 
 export default function SobreNosotrosSection() {
   return (
-    <motion.section
+    <section
       id="nosotros"
+      data-reveal-group
       className="relative overflow-hidden px-6 py-20 md:px-8 md:py-28"
-      variants={sectionVariants}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.18 }}
     >
       <div
         aria-hidden
@@ -74,10 +52,9 @@ export default function SobreNosotrosSection() {
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-[1220px]">
-          <motion.div className="grid grid-cols-1 items-start gap-12 md:grid-cols-[1fr_1fr] md:gap-10 lg:gap-14" variants={colListVariants}>
-
-          <motion.div className="flex flex-col" variants={colVariants}>
+      <div className="relative z-10 mx-auto max-w-[1156px]">
+        <div className="grid grid-cols-1 items-start gap-12 md:grid-cols-[1fr_1fr] md:gap-10 lg:gap-14">
+          <div className="reveal-item flex flex-col" style={revealDelay(0)}>
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#974c67]">
               Sobre Nosotros
             </p>
@@ -98,7 +75,7 @@ export default function SobreNosotrosSection() {
             <div className="mt-8 flex items-center gap-3">
               <span className="h-px w-10 bg-gray-300" />
               <p className="text-[0.82rem] text-gray-500">
-                Argentina · 100% remoto 
+                Argentina · 100% remoto
               </p>
             </div>
 
@@ -106,11 +83,11 @@ export default function SobreNosotrosSection() {
               href="/nosotros"
               className="mt-6 inline-block text-sm font-medium text-[#974c67] underline underline-offset-4 hover:text-[#974c67]"
             >
-              Conocé más sobre nosotros →
+              Conocé más sobre nosotros ›
             </TransitionLink>
-          </motion.div>
+          </div>
 
-          <motion.div className="w-full" variants={colVariants}>
+          <div className="reveal-item w-full" style={revealDelay(120)}>
             <div
               className="relative w-full overflow-hidden rounded-[36px] border border-white/80 p-7 shadow-[0_24px_80px_rgba(15,23,42,0.08)] md:p-8"
               style={{
@@ -155,20 +132,20 @@ export default function SobreNosotrosSection() {
                 <Image
                   src="/brand/logo-sm.png"
                   alt="UXnicorp"
-                  width={25}
-                  height={28}
+                  width={120}
+                  height={133}
                   sizes="28px"
-                  style={{ opacity: 0.7 }}
+                  unoptimized
+                  style={{ width: 25, height: "auto", opacity: 0.7 }}
                 />
                 <p className="text-[0.72rem] text-gray-500">
                   Equipo en Argentina · Buenos Aires · Córdoba · Catamarca
                 </p>
               </div>
             </div>
-          </motion.div>
-
-        </motion.div>
+          </div>
+        </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

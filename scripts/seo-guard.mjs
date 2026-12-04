@@ -15,6 +15,10 @@ const routes200 = [
   "/blog/erp-a-medida-vs-sistema-enlatado-pymes",
   "/blog/cuanto-cuesta-sistema-ferreteria-argentina-2026",
   "/blog/landing-page-vs-sitio-institucional-2026",
+  "/blog/sistema-gestion-clinicas-consultorios-2026",
+  "/blog/ia-para-hacer-paginas-web-arrancar-o-escalar",
+  "/blog/como-elegir-agencia-desarrollo-web",
+  "/blog/landing-page-para-arquitectos-y-estudios",
   "/desarrollo-web",
   "/desarrollo-web/caba",
   "/desarrollo-web/buenos-aires",
@@ -53,6 +57,10 @@ const routes200 = [
   "/en/blog/erp-a-medida-vs-sistema-enlatado-pymes",
   "/en/blog/cuanto-cuesta-sistema-ferreteria-argentina-2026",
   "/en/blog/landing-page-vs-sitio-institucional-2026",
+  "/en/blog/sistema-gestion-clinicas-consultorios-2026",
+  "/en/blog/ia-para-hacer-paginas-web-arrancar-o-escalar",
+  "/en/blog/como-elegir-agencia-desarrollo-web",
+  "/en/blog/landing-page-para-arquitectos-y-estudios",
   "/en/conceptos/arquitectura",
   "/en/conceptos/gastronomia",
   "/en/servicios/management-systems/restaurants",
@@ -68,6 +76,30 @@ const routes200 = [
   "/en/servicios/management-systems/law-firms",
   "/en/servicios/management-systems/hardware-stores",
   "/en/servicios/management-systems/car-dealerships",
+  "/blog/categoria/precios",
+  "/blog/categoria/casos-reales",
+  "/blog/categoria/comparativas",
+  "/blog/categoria/sistemas-de-gestion",
+  "/en/blog/category/pricing",
+  "/en/blog/category/case-studies",
+  "/en/blog/category/comparisons",
+  "/en/blog/category/management-systems",
+  "/blog/tag/landing-page",
+  "/blog/tag/ecommerce",
+  "/blog/tag/web-corporativa",
+  "/blog/tag/software-a-medida",
+  "/blog/tag/pymes",
+  "/blog/tag/erp",
+  "/en/blog/tag/landing-page",
+  "/en/blog/tag/ecommerce",
+  "/en/blog/tag/corporate-website",
+  "/en/blog/tag/custom-software",
+  "/en/blog/tag/smes",
+  "/en/blog/tag/erp",
+  "/ux-score",
+  "/en/ux-score",
+  "/servicios/sistemas-gestion",
+  "/en/servicios/management-systems",
   "/robots.txt",
   "/sitemap.xml",
 ];
@@ -151,15 +183,15 @@ async function checkStatusAndMeta() {
 
 async function checkSitemapAndRobots() {
   const { text: robots } = await fetchText("/robots.txt");
-  assert(/Sitemap:\s*https:\/\/www\.uxnicorp\.com\.ar\/sitemap\.xml/i.test(robots), "robots.txt missing sitemap reference");
+  assert(/Sitemap:\s*https:\/\/uxnicorp\.com\/sitemap\.xml/i.test(robots), "robots.txt missing sitemap reference");
 
   const { text: sitemap } = await fetchText("/sitemap.xml");
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gi)].map((m) => stripTrailingSlash(m[1].trim()));
   const requiredUrls = [
-    "https://www.uxnicorp.com.ar",
-    "https://www.uxnicorp.com.ar/servicios",
-    "https://www.uxnicorp.com.ar/casos",
-    "https://www.uxnicorp.com.ar/en",
+    "https://uxnicorp.com",
+    "https://uxnicorp.com/servicios",
+    "https://uxnicorp.com/casos",
+    "https://uxnicorp.com/en",
   ];
 
   for (const url of requiredUrls) {
@@ -178,6 +210,16 @@ async function checkInternalLinks() {
     "/blog/erp-a-medida-vs-sistema-enlatado-pymes",
     "/blog/cuanto-cuesta-sistema-ferreteria-argentina-2026",
     "/blog/landing-page-vs-sitio-institucional-2026",
+    "/blog/sistema-gestion-clinicas-consultorios-2026",
+    "/blog/ia-para-hacer-paginas-web-arrancar-o-escalar",
+    "/blog/como-elegir-agencia-desarrollo-web",
+    "/blog/landing-page-para-arquitectos-y-estudios",
+    "/blog/tag/landing-page",
+    "/blog/tag/ecommerce",
+    "/blog/tag/web-corporativa",
+    "/blog/tag/software-a-medida",
+    "/blog/tag/pymes",
+    "/blog/tag/erp",
     "/en/blog/cuanto-cuesta-una-web-argentina-2026",
     "/en/blog/comercial-rio-hondo-entender-antes-de-hacer",
     "/en/blog/wix-tiendanube-o-desarrollo-a-medida",
@@ -185,6 +227,16 @@ async function checkInternalLinks() {
     "/en/blog/erp-a-medida-vs-sistema-enlatado-pymes",
     "/en/blog/cuanto-cuesta-sistema-ferreteria-argentina-2026",
     "/en/blog/landing-page-vs-sitio-institucional-2026",
+    "/en/blog/sistema-gestion-clinicas-consultorios-2026",
+    "/en/blog/ia-para-hacer-paginas-web-arrancar-o-escalar",
+    "/en/blog/como-elegir-agencia-desarrollo-web",
+    "/en/blog/landing-page-para-arquitectos-y-estudios",
+    "/en/blog/tag/landing-page",
+    "/en/blog/tag/ecommerce",
+    "/en/blog/tag/corporate-website",
+    "/en/blog/tag/custom-software",
+    "/en/blog/tag/smes",
+    "/en/blog/tag/erp",
   ];
 
   for (const page of pages) {
@@ -204,6 +256,10 @@ const bilingualRoutes = [
   { es: "/", en: "/en" },
   { es: "/casos", en: "/en/casos" },
   { es: "/servicios", en: "/en/servicios" },
+  { es: "/servicios/landing-page", en: "/en/servicios/landing-page" },
+  { es: "/servicios/ecommerce", en: "/en/servicios/ecommerce" },
+  { es: "/servicios/sistemas-apps", en: "/en/servicios/sistemas-apps" },
+  { es: "/redisenio-web", en: "/en/redesign-web" },
   { es: "/nosotros", en: "/en/about" },
   { es: "/politica-de-privacidad", en: "/en/privacy-policy" },
   { es: "/conceptos/arquitectura", en: "/en/conceptos/arquitectura" },
@@ -224,9 +280,25 @@ const bilingualRoutes = [
   { es: "/blog/erp-a-medida-vs-sistema-enlatado-pymes", en: "/en/blog/erp-a-medida-vs-sistema-enlatado-pymes" },
   { es: "/blog/cuanto-cuesta-sistema-ferreteria-argentina-2026", en: "/en/blog/cuanto-cuesta-sistema-ferreteria-argentina-2026" },
   { es: "/blog/landing-page-vs-sitio-institucional-2026", en: "/en/blog/landing-page-vs-sitio-institucional-2026" },
+  { es: "/blog/sistema-gestion-clinicas-consultorios-2026", en: "/en/blog/sistema-gestion-clinicas-consultorios-2026" },
+  { es: "/blog/ia-para-hacer-paginas-web-arrancar-o-escalar", en: "/en/blog/ia-para-hacer-paginas-web-arrancar-o-escalar" },
+  { es: "/blog/como-elegir-agencia-desarrollo-web", en: "/en/blog/como-elegir-agencia-desarrollo-web" },
+  { es: "/blog/landing-page-para-arquitectos-y-estudios", en: "/en/blog/landing-page-para-arquitectos-y-estudios" },
+  { es: "/blog/tag/landing-page", en: "/en/blog/tag/landing-page" },
+  { es: "/blog/tag/ecommerce", en: "/en/blog/tag/ecommerce" },
+  { es: "/blog/tag/web-corporativa", en: "/en/blog/tag/corporate-website" },
+  { es: "/blog/tag/software-a-medida", en: "/en/blog/tag/custom-software" },
+  { es: "/blog/tag/pymes", en: "/en/blog/tag/smes" },
+  { es: "/blog/tag/erp", en: "/en/blog/tag/erp" },
+  { es: "/servicios/sistemas-gestion", en: "/en/servicios/management-systems" },
+  { es: "/blog/categoria/precios", en: "/en/blog/category/pricing" },
+  { es: "/blog/categoria/casos-reales", en: "/en/blog/category/case-studies" },
+  { es: "/blog/categoria/comparativas", en: "/en/blog/category/comparisons" },
+  { es: "/blog/categoria/sistemas-de-gestion", en: "/en/blog/category/management-systems" },
+  { es: "/ux-score", en: "/en/ux-score" },
 ];
 
-const siteOrigin = "https://www.uxnicorp.com.ar";
+const siteOrigin = "https://uxnicorp.com";
 
 // Treat trailing slash as equivalent: Next.js with trailingSlash off serves the
 // root URL without a trailing slash (canonical, hreflang and sitemap loc).
@@ -298,12 +370,113 @@ async function checkCanonicalAndHreflang() {
   }
 }
 
+// Full-site crawl: seed from the sitemap, then follow every internal link, so a
+// broken link or an avoidable redirect chain fails the guard instead of quietly
+// reaching production (this is how the language-switcher mispairing was caught).
+function normalizePath(href) {
+  if (typeof href !== "string" || !href.startsWith("/") || href.startsWith("//")) return null;
+  let path = href.split("#")[0].split("?")[0];
+  if (path.startsWith("/_next") || path.startsWith("/icon") || path.startsWith("/api")) return null;
+  if (path.includes("{")) return null;
+  if (path.length > 1) path = path.replace(/\/+$/, "");
+  return path || "/";
+}
+
+// A redirect that only drops the trailing slash is Next.js's own normalization,
+// not a chain we care about.
+function isTrivialRedirect(from, to) {
+  return to === from.replace(/\/+$/, "") || from === to + "/";
+}
+
+async function followChain(path) {
+  const chain = [];
+  let current = path;
+  for (let i = 0; i < 6; i++) {
+    const response = await fetch(`${baseUrl}${current}`, {
+      redirect: "manual",
+      headers: { "user-agent": "seo-guard/1.0" },
+    });
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get("location") || "";
+      let next = location;
+      try {
+        const parsed = new URL(location, baseUrl);
+        next = parsed.pathname + parsed.search;
+      } catch {
+        next = location;
+      }
+      chain.push({ from: current, to: next, status: response.status, final: false });
+      current = next;
+      continue;
+    }
+    chain.push({ from: current, to: "", status: response.status, final: true });
+    return chain;
+  }
+  return chain;
+}
+
+async function checkSiteCrawl() {
+  const { text: sitemap } = await fetchText("/sitemap.xml");
+  const seeds = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gi)]
+    .map((m) => {
+      try {
+        return normalizePath(new URL(m[1].trim()).pathname);
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean);
+
+  const visited = new Set();
+  const queue = [...seeds];
+  const errors = [];
+  let fetched = 0;
+  const maxPages = 600;
+
+  while (queue.length && fetched < maxPages) {
+    const path = queue.shift();
+    if (!path || visited.has(path)) continue;
+    visited.add(path);
+    fetched++;
+
+    const chain = await followChain(path);
+    const final = chain[chain.length - 1];
+
+    if (final.status >= 400) {
+      errors.push(`broken link: ${path} -> ${final.status}`);
+      continue;
+    }
+
+    const hops = chain.filter((step) => step.to && !isTrivialRedirect(step.from, step.to)).length;
+    if (hops > 1) {
+      errors.push(
+        `redirect chain (${hops} hops): ${chain.map((s) => `${s.status} ${s.from} -> ${s.to}`).join(" | ")}`
+      );
+    }
+
+    if (!final.final) continue;
+
+    const { text } = await fetchText(final.from);
+    for (const href of collectInternalLinks(text)) {
+      const next = normalizePath(href);
+      if (next && !visited.has(next)) queue.push(next);
+    }
+  }
+
+  assert(
+    errors.length === 0,
+    `Internal crawl found ${errors.length} issue(s):\n  - ${errors.join("\n  - ")}`
+  );
+  console.log(`[seo-guard] crawl OK (${fetched} pages, no broken links or redirect chains)`);
+}
+
 async function run() {
   console.log(`[seo-guard] Running checks against ${baseUrl}`);
   await checkStatusAndMeta();
   await checkSitemapAndRobots();
   await checkInternalLinks();
   await checkCanonicalAndHreflang();
+  await checkSiteCrawl();
   console.log("[seo-guard] All checks passed.");
 }
 

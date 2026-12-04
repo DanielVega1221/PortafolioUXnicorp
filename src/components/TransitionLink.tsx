@@ -1,33 +1,25 @@
-"use client";
-
-import { AnchorHTMLAttributes, MouseEvent, ReactNode } from "react";
-import { usePageTransition } from "./TransitionProvider";
+import type { AnchorHTMLAttributes, ReactNode } from "react";
 
 interface Props extends AnchorHTMLAttributes<HTMLAnchorElement> {
   href: string;
   children: ReactNode;
 }
 
+/**
+ * Internal link that opts into the page-transition curtain.
+ *
+ * This is intentionally a plain anchor with no React state: it renders as a
+ * server component everywhere and `TransitionProvider` intercepts the click
+ * once, at the document level, through `data-transition-link`. That keeps
+ * dozens of links out of the client bundle without losing the animation.
+ */
 export default function TransitionLink({
   href,
   children,
-  className,
-  style,
-  onClick,
   ...rest
 }: Props) {
-  const { navigate } = usePageTransition();
-
-  function handleClick(e: MouseEvent<HTMLAnchorElement>) {
-    if (onClick) onClick(e);
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (!href.startsWith("/")) return;
-    e.preventDefault();
-    navigate(href);
-  }
-
   return (
-    <a href={href} className={className} style={style} onClick={handleClick} {...rest}>
+    <a href={href} data-transition-link="" {...rest}>
       {children}
     </a>
   );

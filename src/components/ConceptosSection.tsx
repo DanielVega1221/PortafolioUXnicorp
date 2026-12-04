@@ -1,16 +1,9 @@
-'use client';
-
+import Image from 'next/image';
 import TransitionLink from '@/components/TransitionLink';
 
 export default function ConceptosSection() {
   return (
-    <section
-      style={{
-        padding: '7rem 5vw',
-        maxWidth: '1400px',
-        margin: '0 auto',
-      }}
-    >
+    <section className="mx-auto max-w-[1220px] px-6 py-28 md:px-8">
       <div style={{ marginBottom: '3.5rem' }}>
         <span
           style={{
@@ -66,7 +59,7 @@ export default function ConceptosSection() {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))',
           gap: '1.5rem',
         }}
       >
@@ -75,6 +68,7 @@ export default function ConceptosSection() {
           style={{ textDecoration: 'none' }}
         >
           <div
+            className="concept-card"
             style={{
               position: 'relative',
               borderRadius: '1.25rem',
@@ -85,27 +79,14 @@ export default function ConceptosSection() {
               justifyContent: 'flex-end',
               padding: '2rem',
               background: '#1a1a1a',
-              cursor: 'pointer',
-              transition: 'transform 0.3s ease, box-shadow 0.3s ease',
-            }}
-            onMouseEnter={e => {
-              (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-4px)';
-              (e.currentTarget as HTMLDivElement).style.boxShadow = '0 20px 60px rgba(0,0,0,0.25)';
-            }}
-            onMouseLeave={e => {
-              (e.currentTarget as HTMLDivElement).style.transform = 'translateY(0)';
-              (e.currentTarget as HTMLDivElement).style.boxShadow = 'none';
             }}
           >
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                backgroundImage: 'url(/conceptos/arq/fondocardarq.webp)',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                opacity: 0.45,
-              }}
+            <Image
+              src="/conceptos/arq/fondocardarq-card.webp"
+              alt=""
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              style={{ objectFit: 'cover', opacity: 0.45 }}
             />
             <div
               style={{
@@ -166,7 +147,7 @@ export default function ConceptosSection() {
                   color: '#974c67',
                 }}
               >
-                Ver enfoque completo →
+                Ver enfoque completo ›
               </span>
             </div>
           </div>
@@ -177,6 +158,7 @@ export default function ConceptosSection() {
           style={{ textDecoration: 'none' }}
         >
           <div
+            className="concept-card"
             style={{
               position: 'relative',
               borderRadius: '1.25rem',
@@ -187,27 +169,14 @@ export default function ConceptosSection() {
               justifyContent: 'flex-end',
               padding: '2rem',
               background: '#1a1a1a',
-              cursor: 'pointer',
-              transition: 'transform 0.3s ease, box-shadow 0.3s ease',
-            }}
-            onMouseEnter={e => {
-              (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-4px)';
-              (e.currentTarget as HTMLDivElement).style.boxShadow = '0 20px 60px rgba(0,0,0,0.25)';
-            }}
-            onMouseLeave={e => {
-              (e.currentTarget as HTMLDivElement).style.transform = 'translateY(0)';
-              (e.currentTarget as HTMLDivElement).style.boxShadow = 'none';
             }}
           >
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                backgroundImage: 'url(/conceptos/gastronomia/fondocard.webp)',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                opacity: 0.45,
-              }}
+            <Image
+              src="/conceptos/gastronomia/fondocard-card.webp"
+              alt=""
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              style={{ objectFit: 'cover', opacity: 0.45 }}
             />
             <div
               style={{
@@ -268,7 +237,7 @@ export default function ConceptosSection() {
                   color: '#974c67',
                 }}
               >
-                Ver enfoque completo →
+                Ver enfoque completo ›
               </span>
             </div>
           </div>

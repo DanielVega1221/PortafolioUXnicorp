@@ -15,7 +15,7 @@ export default function Error({
   }, [error]);
 
   return (
-    <main
+    <main id="main" tabIndex={-1}
       style={{
         minHeight: "100vh",
         display: "flex",

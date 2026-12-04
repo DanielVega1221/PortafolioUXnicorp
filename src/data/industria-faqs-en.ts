@@ -22,6 +22,10 @@ export const INDUSTRIA_FAQS_EN: Record<string, FaqItem[]> = {
       q: "Will my staff be able to use it?",
       a: "Yes. It's designed so a waiter can take an order from a tablet or phone without extensive training, and we include team onboarding.",
     },
+    {
+      q: "Does the example system come fixed as shown?",
+      a: "No. The example is a mid-scope starting point, not a closed package: we choose the modules your restaurant needs together, and you can start with just orders and the register, adding the rest once it's running.",
+    },
   ],
   construction: [
     {
@@ -43,6 +47,10 @@ export const INDUSTRIA_FAQS_EN: Record<string, FaqItem[]> = {
     {
       q: "Is it suitable for a small construction company too?",
       a: "Yes. It's designed around the number of projects and the team that will use it, so you don't pay for modules you don't need.",
+    },
+    {
+      q: "Does the example system come fixed as shown?",
+      a: "No. The example is a mid-scope starting point, not a closed package: we choose the modules your construction company needs together, and you can start with just projects and purchases, adding the rest once it's running.",
     },
   ],
   clinics: [
@@ -66,6 +74,10 @@ export const INDUSTRIA_FAQS_EN: Record<string, FaqItem[]> = {
       q: "Do we own the system or pay a monthly fee?",
       a: "The system is yours, with no monthly licenses per professional. It's custom development, not generic SaaS.",
     },
+    {
+      q: "Does the example system come fixed as shown?",
+      a: "No. The example is a mid-scope starting point, not a closed package: we choose the modules your clinic needs together, and you can start with just scheduling and medical records, adding the rest once it's running.",
+    },
   ],
   "real-estate": [
     {
@@ -87,6 +99,10 @@ export const INDUSTRIA_FAQS_EN: Record<string, FaqItem[]> = {
     {
       q: "Do we own the system?",
       a: "Yes, it's 100% yours. No monthly subscription or per-property cost.",
+    },
+    {
+      q: "Does the example system come fixed as shown?",
+      a: "No. The example is a mid-scope starting point, not a closed package: we choose the modules your agency needs together, and you can start with just properties and contracts, adding the rest once it's running.",
     },
   ],
   gyms: [
@@ -110,6 +126,10 @@ export const INDUSTRIA_FAQS_EN: Record<string, FaqItem[]> = {
       q: "Do we own the system or is it a subscription?",
       a: "The system is yours, with no monthly fee or per-member cost. It's custom development.",
     },
+    {
+      q: "Does the example system come fixed as shown?",
+      a: "No. The example is a mid-scope starting point, not a closed package: we choose the modules your gym needs together, and you can start with just members and payments, adding the rest once it's running.",
+    },
   ],
   veterinary: [
     {
@@ -131,6 +151,10 @@ export const INDUSTRIA_FAQS_EN: Record<string, FaqItem[]> = {
     {
       q: "Do we own the system?",
       a: "Yes, it's 100% yours, with no monthly licenses.",
+    },
+    {
+      q: "Does the example system come fixed as shown?",
+      a: "No. The example is a mid-scope starting point, not a closed package: we choose the modules your practice needs together, and you can start with just appointments and patient histories, adding the rest once it's running.",
     },
   ],
   "auto-repair": [
@@ -154,6 +178,10 @@ export const INDUSTRIA_FAQS_EN: Record<string, FaqItem[]> = {
       q: "Can the owner see everything on one screen?",
       a: "Yes. The dashboard shows which cars are ready, which are waiting for parts and which invoices are pending, without depending on anyone's memory.",
     },
+    {
+      q: "Does the example system come fixed as shown?",
+      a: "No. The example is a mid-scope starting point, not a closed package: we choose the modules your shop needs together, and you can start with just work orders and parts, adding the rest once it's running.",
+    },
   ],
   dental: [
     {
@@ -175,6 +203,10 @@ export const INDUSTRIA_FAQS_EN: Record<string, FaqItem[]> = {
     {
       q: "Do we own the system?",
       a: "Yes, it's 100% yours, with no monthly fee per professional.",
+    },
+    {
+      q: "Does the example system come fixed as shown?",
+      a: "No. The example is a mid-scope starting point, not a closed package: we choose the modules your practice needs together, and you can start with just scheduling and treatment records, adding the rest once it's running.",
     },
   ],
   hotels: [
@@ -198,6 +230,10 @@ export const INDUSTRIA_FAQS_EN: Record<string, FaqItem[]> = {
       q: "Do we own the system?",
       a: "Yes, it's 100% yours, with no monthly license per room.",
     },
+    {
+      q: "Does the example system come fixed as shown?",
+      a: "No. The example is a mid-scope starting point, not a closed package: we choose the modules your hotel needs together, and you can start with just bookings and check-in, adding the rest once it's running.",
+    },
   ],
   nutritionists: [
     {
@@ -219,6 +255,10 @@ export const INDUSTRIA_FAQS_EN: Record<string, FaqItem[]> = {
     {
       q: "Do we own the system?",
       a: "Yes, it's 100% yours, with no monthly fee per professional.",
+    },
+    {
+      q: "Does the example system come fixed as shown?",
+      a: "No. The example is a mid-scope starting point, not a closed package: we choose the modules your practice needs together, and you can start with just appointments and patient files, adding the rest once it's running.",
     },
   ],
   "law-firms": [
@@ -242,6 +282,10 @@ export const INDUSTRIA_FAQS_EN: Record<string, FaqItem[]> = {
       q: "Do we own the system?",
       a: "Yes, it's 100% yours, with no monthly license per lawyer.",
     },
+    {
+      q: "Does the example system come fixed as shown?",
+      a: "No. The example is a mid-scope starting point, not a closed package: we choose the modules your firm needs together, and you can start with just cases and deadlines, adding the rest once it's running.",
+    },
   ],
   "hardware-stores": [
     {
@@ -264,6 +308,10 @@ export const INDUSTRIA_FAQS_EN: Record<string, FaqItem[]> = {
       q: "Do we own the system?",
       a: "Yes, it's 100% yours, with no monthly fee or per-seller cost.",
     },
+    {
+      q: "Does the example system come fixed as shown?",
+      a: "No. The example is a mid-scope starting point, not a closed package: we choose the modules your store needs together, and you can start with just stock and billing, adding the rest once it's running.",
+    },
   ],
   "car-dealerships": [
     {
@@ -285,6 +333,10 @@ export const INDUSTRIA_FAQS_EN: Record<string, FaqItem[]> = {
     {
       q: "Do we own the system?",
       a: "Yes, it's 100% yours, with no monthly license per salesperson.",
+    },
+    {
+      q: "Does the example system come fixed as shown?",
+      a: "No. The example is a mid-scope starting point, not a closed package: we choose the modules your dealership needs together, and you can start with just units and sales, adding the rest once it's running.",
     },
   ],
 };

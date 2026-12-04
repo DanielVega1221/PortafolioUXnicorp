@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePageTransition } from "@/components/TransitionProvider";
+import { scrollToTarget } from "@/lib/scroll";
 
 export default function Template({ children }: { children: React.ReactNode }) {
   const { onPageReady } = usePageTransition();
@@ -11,8 +12,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
     const scrollTo = sessionStorage.getItem('uxn-scroll-to');
     if (scrollTo) {
       sessionStorage.removeItem('uxn-scroll-to');
-      const el = document.getElementById(scrollTo);
-      if (el) el.scrollIntoView({ behavior: 'instant' as ScrollBehavior, block: 'start' });
+      scrollToTarget(scrollTo, { immediate: true });
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

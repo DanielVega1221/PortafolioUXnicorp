@@ -1,42 +1,59 @@
 import { MetadataRoute } from "next";
-import { SERVICIOS } from "./servicios/data";
-import { SERVICIOS_EN } from "./en/servicios/data";
-import { CASOS } from "./casos/data";
-import { BLOG_POSTS } from "./blog/data";
-import { BLOG_POSTS_EN } from "./en/blog/data";
-import { PROVINCIAS } from "./desarrollo-web/data";
+import { SERVICIOS } from "@/app/(es)/servicios/data";
+import { SERVICIOS_EN } from "@/app/(en)/en/servicios/data";
+import { CASOS } from "@/app/_shared/casos/data";
+import { BLOG_POSTS, getCategoriasConPosts } from "@/app/(es)/blog/data";
+import { BLOG_POSTS_EN, getCategoriasConPostsEN } from "@/app/(en)/en/blog/data";
+import { categoriaSlug } from "@/app/_shared/blog/categorias";
+import { TAGS } from "@/app/_shared/blog/tags";
+import { PROVINCIAS } from "@/app/(es)/desarrollo-web/data";
+import { INDUSTRIAS_GESTION } from "@/app/_shared/servicios/industrias-gestion";
 
+/**
+ * Sitemap.
+ *
+ * `lastModified` is only emitted when we actually know a real date (blog
+ * `dateModified`, case `fecha`). For pages without a tracked modification date
+ * we omit it instead of shipping a hardcoded constant — Google only honours
+ * `lastModified` when it is consistently accurate and verifiable.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = "https://www.uxnicorp.com.ar";
+  const base = "https://uxnicorp.com";
 
-  const today = new Date();
-  const recent = new Date("2026-07-01");
-  const older = new Date("2025-12-15");
+  // Real "last modified" signals we can justify, instead of a build-date
+  // constant. Listing pages use their newest item; everything without a
+  // tracked date omits `lastModified` entirely.
+  const newest = (dates: string[]) =>
+    dates.reduce<string>(
+      (acc, value) => (new Date(value) > new Date(acc) ? value : acc),
+      dates[0] ?? "",
+    );
+  const latestCaso = newest(CASOS.map((c) => c.fecha));
+  const latestPost = newest(BLOG_POSTS.map((p) => p.dateModified));
+  const latestPostEn = newest(BLOG_POSTS_EN.map((p) => p.dateModified));
 
   const servicioUrls = SERVICIOS.map((s) => ({
     url: `${base}/servicios/${s.slug}`,
-    lastModified: recent,
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
 
   const servicioEnUrls = SERVICIOS_EN.map((s) => ({
     url: `${base}/en/servicios/${s.slug}`,
-    lastModified: recent,
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
 
   const casoUrls = CASOS.map((c) => ({
     url: `${base}/casos/${c.slug}`,
-    lastModified: recent,
+    lastModified: new Date(c.fecha),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
 
   const casoEnUrls = CASOS.map((c) => ({
     url: `${base}/en/casos/${c.slug}`,
-    lastModified: recent,
+    lastModified: new Date(c.fecha),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
@@ -57,59 +74,84 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const provinciaUrls = PROVINCIAS.map((p) => ({
     url: `${base}/desarrollo-web/${p.slug}`,
-    lastModified: recent,
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
 
+  const categoriaUrls = getCategoriasConPosts().map((cat) => ({
+    url: `${base}/blog/categoria/${categoriaSlug(cat)}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
+
+  const categoriaEnUrls = getCategoriasConPostsEN().map((cat) => ({
+    url: `${base}/en/blog/category/${categoriaSlug(cat)}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
+
+  const tagUrls = TAGS.map((t) => ({
+    url: `${base}/blog/tag/${t.slugEs}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
+
+  const tagEnUrls = TAGS.map((t) => ({
+    url: `${base}/en/blog/tag/${t.slugEn}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
+
+  // Derived from the same pairing the language switcher uses, so a new
+  // industry cannot exist on the site while missing from the sitemap.
+  const industriaUrls = INDUSTRIAS_GESTION.map((industry) => ({
+    url: `${base}/servicios/sistemas-gestion/${industry.es}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.8,
+  }));
+
+  const industriaEnUrls = INDUSTRIAS_GESTION.map((industry) => ({
+    url: `${base}/en/servicios/management-systems/${industry.en}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.8,
+  }));
+
   return [
-    { url: base, lastModified: today, changeFrequency: "monthly", priority: 1 },
-    { url: `${base}/casos`, lastModified: today, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${base}/servicios`, lastModified: today, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${base}/desarrollo-web`, lastModified: recent, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${base}/nosotros`, lastModified: today, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${base}/blog`, lastModified: today, changeFrequency: "weekly", priority: 0.8 },
+    { url: base, changeFrequency: "monthly", priority: 1 },
+    { url: `${base}/casos`, lastModified: new Date(latestCaso), changeFrequency: "monthly", priority: 0.9 },
+    { url: `${base}/servicios`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/desarrollo-web`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/nosotros`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/ux-score`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/redisenio-web`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/blog`, lastModified: new Date(latestPost), changeFrequency: "weekly", priority: 0.8 },
     ...servicioUrls,
     ...casoUrls,
     ...blogUrls,
+    ...categoriaUrls,
+    ...tagUrls,
     ...provinciaUrls,
-    { url: `${base}/servicios/sistemas-gestion/restaurantes`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/servicios/sistemas-gestion/construccion`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/servicios/sistemas-gestion/clinicas`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/servicios/sistemas-gestion/inmobiliarias`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/servicios/sistemas-gestion/gimnasios`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/servicios/sistemas-gestion/veterinarias`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/servicios/sistemas-gestion/talleres`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/servicios/sistemas-gestion/dentistas`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/servicios/sistemas-gestion/hoteles`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/servicios/sistemas-gestion/nutricionistas`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/servicios/sistemas-gestion/estudios-juridicos`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/servicios/sistemas-gestion/ferreterias`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/servicios/sistemas-gestion/concesionarias`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/conceptos/arquitectura`, lastModified: older, changeFrequency: "yearly", priority: 0.5 },
-    { url: `${base}/conceptos/gastronomia`, lastModified: older, changeFrequency: "yearly", priority: 0.5 },
-    { url: `${base}/en`, lastModified: today, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${base}/en/casos`, lastModified: today, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${base}/en/servicios`, lastModified: today, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${base}/en/about`, lastModified: today, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${base}/en/blog`, lastModified: today, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${base}/servicios/sistemas-gestion`, changeFrequency: "monthly" as const, priority: 0.8 },
+    ...industriaUrls,
+    { url: `${base}/conceptos/arquitectura`, changeFrequency: "yearly", priority: 0.5 },
+    { url: `${base}/conceptos/gastronomia`, changeFrequency: "yearly", priority: 0.5 },
+    { url: `${base}/politica-de-privacidad`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${base}/en`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${base}/en/casos`, lastModified: new Date(latestCaso), changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/en/servicios`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/en/about`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/en/redesign-web`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/en/ux-score`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/en/blog`, lastModified: new Date(latestPostEn), changeFrequency: "weekly", priority: 0.8 },
     ...servicioEnUrls,
     ...casoEnUrls,
     ...blogEnUrls,
-    { url: `${base}/en/servicios/management-systems/restaurants`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/en/servicios/management-systems/construction`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/en/servicios/management-systems/clinics`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/en/servicios/management-systems/real-estate`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/en/servicios/management-systems/gyms`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/en/servicios/management-systems/veterinary`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/en/servicios/management-systems/auto-repair`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/en/servicios/management-systems/dental`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/en/servicios/management-systems/hotels`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/en/servicios/management-systems/nutritionists`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/en/servicios/management-systems/law-firms`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/en/servicios/management-systems/hardware-stores`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/en/servicios/management-systems/car-dealerships`, lastModified: recent, changeFrequency: "monthly" as const, priority: 0.8 },
-    { url: `${base}/en/conceptos/arquitectura`, lastModified: older, changeFrequency: "yearly", priority: 0.5 },
-    { url: `${base}/en/conceptos/gastronomia`, lastModified: older, changeFrequency: "yearly", priority: 0.5 },
+    ...categoriaEnUrls,
+    ...tagEnUrls,
+    { url: `${base}/en/servicios/management-systems`, changeFrequency: "monthly" as const, priority: 0.8 },
+    ...industriaEnUrls,
+    { url: `${base}/en/conceptos/arquitectura`, changeFrequency: "yearly", priority: 0.5 },
+    { url: `${base}/en/conceptos/gastronomia`, changeFrequency: "yearly", priority: 0.5 },
+    { url: `${base}/en/privacy-policy`, changeFrequency: "yearly", priority: 0.3 },
   ];
 }

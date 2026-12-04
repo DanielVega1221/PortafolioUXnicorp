@@ -1,24 +1,5 @@
-"use client";
-
-import { motion } from "framer-motion";
 import Image from "next/image";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
-
-const sectionVariants = {
-  hidden: { opacity: 0, y: 64 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
-};
-
-const colListVariants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.2, delayChildren: 0.28 } },
-};
-
-const colVariants = {
-  hidden: { opacity: 0, y: 36 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.78, ease: EASE } },
-};
+import { revealDelay } from "@/lib/reveal";
 
 const MANIFESTO = [
   {
@@ -40,22 +21,19 @@ const MANIFESTO = [
 
 export default function SobreNosotrosSectionEN() {
   return (
-    <motion.section
+    <section
       id="nosotros"
+      data-reveal-group
       className="relative overflow-hidden px-6 py-20 md:px-8 md:py-28"
-      variants={sectionVariants}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.18 }}
     >
       <div aria-hidden className="pointer-events-none absolute -left-[160px] top-[5%] h-[520px] w-[520px] rounded-full" style={{ background: "radial-gradient(circle, rgba(224,166,216,0.28) 0%, rgba(224,166,216,0) 70%)" }} />
       <div aria-hidden className="pointer-events-none absolute -right-[100px] bottom-[10%] h-[420px] w-[420px] rounded-full" style={{ background: "radial-gradient(circle, rgba(202,222,249,0.32) 0%, rgba(202,222,249,0) 70%)" }} />
       <div aria-hidden className="pointer-events-none absolute left-[38%] top-[-80px] h-[300px] w-[300px] rounded-full" style={{ background: "radial-gradient(circle, rgba(254,224,214,0.38) 0%, rgba(254,224,214,0) 70%)" }} />
 
-      <div className="relative z-10 mx-auto max-w-[1220px]">
-        <motion.div className="grid grid-cols-1 items-start gap-12 md:grid-cols-[1fr_1fr] md:gap-10 lg:gap-14" variants={colListVariants}>
+      <div className="relative z-10 mx-auto max-w-[1156px]">
+        <div className="grid grid-cols-1 items-start gap-12 md:grid-cols-[1fr_1fr] md:gap-10 lg:gap-14">
 
-          <motion.div className="flex flex-col" variants={colVariants}>
+          <div className="reveal-item flex flex-col" style={revealDelay(0)}>
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#974c67]">
               About Us
             </p>
@@ -76,9 +54,9 @@ export default function SobreNosotrosSectionEN() {
                 Argentina · 100% remote
               </p>
             </div>
-          </motion.div>
+          </div>
 
-          <motion.div className="w-full" variants={colVariants}>
+          <div className="reveal-item w-full" style={revealDelay(120)}>
             <div
               className="relative w-full overflow-hidden rounded-[36px] border border-white/80 p-7 shadow-[0_24px_80px_rgba(15,23,42,0.08)] backdrop-blur-xl md:p-8"
               style={{ background: "linear-gradient(155deg, rgba(255,255,255,0.92) 0%, rgba(254,224,214,0.18) 45%, rgba(224,166,216,0.14) 100%)" }}
@@ -112,16 +90,16 @@ export default function SobreNosotrosSectionEN() {
               </div>
 
               <div className="mt-6 flex items-center justify-between border-t border-black/6 pt-5">
-                <Image src="/brand/logo-sm.png" alt="UXnicorp" width={25} height={28} sizes="28px" style={{ opacity: 0.7 }} />
+                <Image src="/brand/logo-sm.png" alt="UXnicorp" width={120} height={133} sizes="28px" unoptimized style={{ width: 25, height: "auto", opacity: 0.7 }} />
                 <p className="text-[0.72rem] text-gray-500">
                   Team in Argentina · Buenos Aires · Córdoba · Catamarca
                 </p>
               </div>
             </div>
-          </motion.div>
+          </div>
 
-        </motion.div>
+        </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

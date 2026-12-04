@@ -4,7 +4,7 @@ import Image from "next/image";
 export default function CasosSection() {
   return (
     <section id="casos" className="relative overflow-hidden px-6 py-20 md:px-8 md:py-28">
-      <div className="mx-auto max-w-[1220px]">
+      <div className="mx-auto max-w-[1156px]">
 
         <div className="mb-14 flex flex-col items-start">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#974c67]">
@@ -85,8 +85,8 @@ export default function CasosSection() {
                 <Image
                   src="/works/GlamAtNails.webp"
                   alt="Glam at Nails — landing page"
-                  width={1200}
-                  height={800}
+                  width={1344}
+                  height={630}
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 600px"
                   className="h-auto w-full object-cover object-top"
                   style={{ maxHeight: "220px" }}
@@ -106,13 +106,13 @@ export default function CasosSection() {
               </p>
               <div className="mt-10">
                 <p className="text-[1.4rem] font-extrabold leading-tight tracking-[-0.03em] text-white">
-                  6 proyectos,
+                  5 proyectos,
                   <br />
-                  6 historias reales.
+                  5 historias reales.
                 </p>
                 <div className="mt-4 flex items-center gap-2">
-                  <span className="text-[0.85rem] font-semibold text-white">Ver casos reales</span>
-                  <svg
+                  <span className="text-[0.85rem] font-semibold text-white">Ver proyectos</span>
+                  <svg aria-hidden="true"
                     viewBox="0 0 16 16"
                     className="h-4 w-4 text-white transition-transform duration-200 group-hover:translate-x-1"
                     fill="none"

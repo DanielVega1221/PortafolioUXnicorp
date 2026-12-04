@@ -7,12 +7,12 @@ const prodCsp = [
   "frame-ancestors 'none'",
   "form-action 'self'",
   "object-src 'none'",
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https://www.google-analytics.com https://www.googletagmanager.com",
-  "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com",
-  "frame-src 'self'",
+  "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://challenges.cloudflare.com",
+  "frame-src 'self' https://challenges.cloudflare.com",
   "manifest-src 'self'",
 ].join("; ");
 
@@ -22,18 +22,28 @@ const devCsp = [
   "frame-ancestors 'none'",
   "form-action 'self'",
   "object-src 'none'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https://www.google-analytics.com https://www.googletagmanager.com",
-  "connect-src 'self' http://127.0.0.1:3000 http://localhost:3000 https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com",
-  "frame-src 'self'",
+  "connect-src 'self' http://127.0.0.1:3000 http://localhost:3000 https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://challenges.cloudflare.com",
+  "frame-src 'self' https://challenges.cloudflare.com",
   "manifest-src 'self'",
 ].join("; ");
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   outputFileTracingRoot: path.join(__dirname),
+  experimental: {
+    // Set by the Next.js security upgrade so future upgrades keep prompting.
+    agentUpgrade: "security",
+    globalNotFound: true,
+    // Inline the (Tailwind) stylesheet in the document head: the CSS stops
+    // being a render-blocking request, which is what delayed FCP/LCP on
+    // mobile. The site is mostly first-visit traffic, so the caching
+    // trade-off in the Next docs does not apply here.
+    inlineCss: true,
+  },
   images: {
     remotePatterns: [],
   },
@@ -59,6 +69,18 @@ const nextConfig: NextConfig = {
           {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
+          },
+          {
+            key: "Cross-Origin-Opener-Policy",
+            value: "same-origin",
+          },
+          {
+            key: "Cross-Origin-Resource-Policy",
+            value: "same-origin",
+          },
+          {
+            key: "X-Permitted-Cross-Domain-Policies",
+            value: "none",
           },
           {
             key: "Strict-Transport-Security",
@@ -120,12 +142,12 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
-        source: "/servicios/sistemas-gestion",
-        destination: "/servicios/sistemas-apps",
+        source: "/servicios/paquetes",
+        destination: "/servicios",
         permanent: true,
       },
       {
-        source: "/servicios/paquetes",
+        source: "/es/servicios/paquetes",
         destination: "/servicios",
         permanent: true,
       },
@@ -161,12 +183,12 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/es/servicios/sistemas-gestion",
-        destination: "/servicios/sistemas-apps",
+        destination: "/servicios/sistemas-gestion",
         permanent: true,
       },
       {
         source: "/en/servicios/sistemas-gestion",
-        destination: "/en/servicios/sistemas-apps",
+        destination: "/en/servicios/management-systems",
         permanent: true,
       },
       {
@@ -200,21 +222,30 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/blog/cuesta-sistema-ferreteria-argentina-2026",
+        destination: "/blog/cuanto-cuesta-sistema-ferreteria-argentina-2026",
+        permanent: true,
+      },
+      {
+        source: "/es/blog/cuesta-sistema-ferreteria-argentina-2026",
+        destination: "/blog/cuanto-cuesta-sistema-ferreteria-argentina-2026",
+        permanent: true,
+      },
+      {
+        source: "/en/blog/cuesta-sistema-ferreteria-argentina-2026",
+        destination: "/en/blog/cuanto-cuesta-sistema-ferreteria-argentina-2026",
+        permanent: true,
+      },
+      {
         source: "/es/:path*",
         destination: "/:path*",
         permanent: true,
       },
-      {
-        source: "/",
-        has: [
-          {
-            type: "query",
-            key: "s",
-          },
-        ],
-        destination: "/",
-        permanent: true,
-      },
+      // NOTE: the legacy `?s=` redirect was removed on purpose. It pointed `/`
+      // at `/`, which keeps the incoming query string, so `/?s=x` redirected to
+      // itself forever (infinite 308 loop reported by Search Console). There is
+      // no internal site search using that parameter, and every page already
+      // sends a clean canonical, so nothing needs to redirect here.
     ];
   },
 };

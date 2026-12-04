@@ -14,7 +14,7 @@ const contentByLocale = {
       "Creemos que los mejores proyectos nacen cuando hay confianza, claridad y ganas reales de construir algo útil juntos.",
     primaryLabel: "Hablemos",
     primaryHref: "/#contacto",
-    secondaryLabel: "Ver servicios →",
+    secondaryLabel: "Ver servicios ›",
     secondaryHref: "/servicios",
   },
   en: {
@@ -24,7 +24,7 @@ const contentByLocale = {
       "We believe the best projects are born when there's trust, clarity and a genuine desire to build something useful together.",
     primaryLabel: "Let's talk",
     primaryHref: "/en#contacto",
-    secondaryLabel: "See services →",
+    secondaryLabel: "See services ›",
     secondaryHref: "/en/servicios",
   },
 } as const;
@@ -34,7 +34,7 @@ export default function NosotrosCta({ locale }: NosotrosCtaProps) {
 
   return (
     <section className="px-6 pb-20 pt-8 md:px-8 md:pb-28 md:pt-8">
-      <div className="mx-auto max-w-[1220px]">
+      <div className="mx-auto max-w-[1156px]">
         <div
           className="rounded-3xl px-8 py-14 text-center md:px-16 md:py-20"
           style={{

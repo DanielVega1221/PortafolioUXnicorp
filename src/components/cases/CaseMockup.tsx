@@ -23,7 +23,7 @@ export default function CaseMockup({ src, alt, priority }: Props) {
               />
             ) : (
               <div className="caso-mockup-placeholder">
-                <svg width="28" height="28" viewBox="0 0 30 30" fill="none">
+                <svg aria-hidden="true" width="28" height="28" viewBox="0 0 30 30" fill="none">
                   <rect x="2" y="6" width="26" height="19" rx="3.5" stroke="rgba(255,255,255,0.12)" strokeWidth="1.2" />
                   <circle cx="15" cy="15.5" r="5" stroke="rgba(255,255,255,0.12)" strokeWidth="1.2" />
                   <path d="M10 6l1.5-3h7L20 6" stroke="rgba(255,255,255,0.12)" strokeWidth="1.2" strokeLinecap="round" />

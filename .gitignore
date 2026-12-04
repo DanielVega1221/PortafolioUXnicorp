@@ -21,6 +21,7 @@ Thumbs.db
 # image compression artifacts
 public/_compressed/
 *.tmp.webp
+*.webp.tmp
 
 # debug
 npm-debug.log*
@@ -40,3 +41,6 @@ next-env.d.ts
 
 # opencode local session files
 /.opencode/
+
+# local SEO exports / GSC dumps (not part of the site)
+/ARchivos de SEO/

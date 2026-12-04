@@ -1,10 +1,10 @@
 # Medir tráfico IA (GEO) en GA4
 
-Guía práctica para construir un **segmento / exploración de "AI clicks"** en Google Analytics 4, con el objetivo de medir cuánto tráfico de referencia llega a uxnicorp.com.ar desde asistentes y buscadores de IA (generative engine optimization).
+Guía práctica para construir un **segmento / exploración de "AI clicks"** en Google Analytics 4, con el objetivo de medir cuánto tráfico de referencia llega a uxnicorp.com desde asistentes y buscadores de IA (generative engine optimization).
 
 ## Qué se mide
 
-Sesiones cuyo referrer proviene de un asistente de IA o buscador con respuestas generativas. Mientras ChatGPT, Perplexity, Google AI Overviews, Bing Copilot, Grok o Meta AI citan o enlazan uxnicorp.com.ar, esas visitas entran con un `referrer` de uno de los dominios de la lista siguiente.
+Sesiones cuyo referrer proviene de un asistente de IA o buscador con respuestas generativas. Mientras ChatGPT, Perplexity, Google AI Overviews, Bing Copilot, Grok o Meta AI citan o enlazan uxnicorp.com, esas visitas entran con un `referrer` de uno de los dominios de la lista siguiente.
 
 ## Dominios AI a monitorear
 
@@ -49,13 +49,13 @@ session_referrer matches regex (chatgpt\.com|chat\.openai\.com|perplexity\.ai|cl
 Para separar el tráfico IA de lo orgánico en informes estándar:
 
 1. GA4 → **Administración → Flujos de datos → búsqueda de Google orgánica** (o cualquiera). Esto NO aplica a referrers.
-2. La vía práctica: un **script de medición propio** en el sitio que corrija la fuente de las sesiones IA de referencia. En uxnicorp.com.ar, el consent mode ya está configurado; cualquier personalización debe emitirse **después** de `event` de consentimiento (`ad_storage`/`analytics_storage`).
+2. La vía práctica: un **script de medición propio** en el sitio que corrija la fuente de las sesiones IA de referencia. En uxnicorp.com, el consent mode ya está configurado; cualquier personalización debe emitirse **después** de `event` de consentimiento (`ad_storage`/`analytics_storage`).
 
 Alternativa sin código (recomendada para empezar): usar únicamente el segmento del Paso 1. Todo vive dentro de GA4, no requiere tocar el sitio.
 
 ## Notas sobre consent mode
 
-- uxnicorp.com.ar usa **consent mode v2** (denied por defecto hasta el opt-in del banner de cookies en regiones EU/GB; en AR el análisis se activa).
+- uxnicorp.com usa **consent mode v2** (denied por defecto hasta el opt-in del banner de cookies en regiones EU/GB; en AR el análisis se activa).
 - El tráfico de referrers AI solo aparece en GA4 para sesiones con `analytics_storage: granted`.
 - Para audiencias/segmentos históricos, el segmento aplica desde la fecha de creación hacia adelante (los datos previos a GA4 no existen; se trabaja con desde la fecha de migración).
 

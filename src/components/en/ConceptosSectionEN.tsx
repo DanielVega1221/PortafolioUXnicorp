@@ -1,10 +1,8 @@
-'use client';
-
 import TransitionLink from '@/components/TransitionLink';
 
 export default function ConceptosSectionEN() {
   return (
-    <section style={{ padding: '7rem 5vw', maxWidth: '1400px', margin: '0 auto' }}>
+    <section className="mx-auto max-w-[1220px] px-6 py-28 md:px-8">
       <div style={{ marginBottom: '3.5rem' }}>
         <span style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.22em', textTransform: 'uppercase', color: '#974c67', marginBottom: '0.75rem' }}>
           INDUSTRY APPROACHES
@@ -21,15 +19,14 @@ export default function ConceptosSectionEN() {
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '1.5rem' }}>
 
         <TransitionLink href="/en/conceptos/arquitectura" style={{ textDecoration: 'none' }}>
           <div
-            style={{ position: 'relative', borderRadius: '1.25rem', overflow: 'hidden', minHeight: '420px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '2rem', background: '#1a1a1a', cursor: 'pointer', transition: 'transform 0.3s ease, box-shadow 0.3s ease' }}
-            onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-4px)'; (e.currentTarget as HTMLDivElement).style.boxShadow = '0 20px 60px rgba(0,0,0,0.25)'; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(0)'; (e.currentTarget as HTMLDivElement).style.boxShadow = 'none'; }}
+            className="concept-card"
+            style={{ position: 'relative', borderRadius: '1.25rem', overflow: 'hidden', minHeight: '420px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '2rem', background: '#1a1a1a' }}
           >
-            <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/conceptos/arq/fondocardarq.webp)', backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.45 }} />
+            <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/conceptos/arq/fondocardarq-card.webp)', backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.45 }} />
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.5) 50%, rgba(10,10,10,0.1) 100%)' }} />
             <span style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', background: 'rgba(243,122,166,0.15)', border: '1px solid rgba(243,122,166,0.35)', color: '#ffd9e8', fontSize: '0.72rem', fontWeight: 600, letterSpacing: '0.1em', padding: '0.35rem 0.85rem', borderRadius: '99px', backdropFilter: 'blur(8px)' }}>
               Portfolio + Digital identity
@@ -42,7 +39,7 @@ export default function ConceptosSectionEN() {
                 Digital structures that communicate projects with criteria, narrative and professional coherence.
               </p>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.88rem', fontWeight: 600, color: '#974c67' }}>
-                See full approach →
+                See full approach ›
               </span>
             </div>
           </div>
@@ -50,11 +47,10 @@ export default function ConceptosSectionEN() {
 
         <TransitionLink href="/en/conceptos/gastronomia" style={{ textDecoration: 'none' }}>
           <div
-            style={{ position: 'relative', borderRadius: '1.25rem', overflow: 'hidden', minHeight: '420px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '2rem', background: '#1a1a1a', cursor: 'pointer', transition: 'transform 0.3s ease, box-shadow 0.3s ease' }}
-            onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-4px)'; (e.currentTarget as HTMLDivElement).style.boxShadow = '0 20px 60px rgba(0,0,0,0.25)'; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(0)'; (e.currentTarget as HTMLDivElement).style.boxShadow = 'none'; }}
+            className="concept-card"
+            style={{ position: 'relative', borderRadius: '1.25rem', overflow: 'hidden', minHeight: '420px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '2rem', background: '#1a1a1a' }}
           >
-            <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/conceptos/gastronomia/fondocard.webp)', backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.45 }} />
+            <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/conceptos/gastronomia/fondocard-card.webp)', backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.45 }} />
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.5) 50%, rgba(10,10,10,0.1) 100%)' }} />
             <span style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', background: 'rgba(243,122,166,0.15)', border: '1px solid rgba(243,122,166,0.35)', color: '#ffd9e8', fontSize: '0.72rem', fontWeight: 600, letterSpacing: '0.1em', padding: '0.35rem 0.85rem', borderRadius: '99px', backdropFilter: 'blur(8px)' }}>
               Digital presence + Local SEO
@@ -67,7 +63,7 @@ export default function ConceptosSectionEN() {
                 Websites that convey the identity of the place before the customer even walks through the door.
               </p>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.88rem', fontWeight: 600, color: '#974c67' }}>
-                See full approach →
+                See full approach ›
               </span>
             </div>
           </div>

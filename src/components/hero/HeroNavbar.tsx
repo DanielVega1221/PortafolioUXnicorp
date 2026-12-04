@@ -1,8 +1,9 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import TransitionLink from "@/components/TransitionLink";
 import { BrandMark } from "@/components/hero/BrandMark";
+import { scrollToTop } from "@/lib/scroll";
 
 type NavLink = {
   label: string;
@@ -11,19 +12,19 @@ type NavLink = {
 
 type HeroNavbarProps = {
   links: NavLink[];
-  menuOpen: boolean;
-  onToggleMenu: () => void;
-  onCloseMenu: () => void;
   contactLabel?: string;
 };
 
 export function HeroNavbar({
   links,
-  menuOpen,
-  onToggleMenu,
-  onCloseMenu,
   contactLabel = "Contacto",
 }: HeroNavbarProps) {
+  // The mobile menu lives here so the hero itself can stay a server component:
+  // this is the only piece of state the navbar needs.
+  const [menuOpen, setMenuOpen] = useState(false);
+  const onToggleMenu = useCallback(() => setMenuOpen((open) => !open), []);
+  const onCloseMenu = useCallback(() => setMenuOpen(false), []);
+
   const pathname = usePathname();
   const isBlog = pathname.startsWith("/blog");
   const isEn = pathname.startsWith("/en");
@@ -56,11 +57,14 @@ export function HeroNavbar({
   }, [menuOpen, onCloseMenu]);
 
   return (
-    <div className="mx-auto max-w-[1280px] rounded-[28px] border border-white/60 bg-white/72 shadow-[0_10px_40px_rgba(15,23,42,0.08)] backdrop-blur-xl">
-      <nav className="relative z-20 flex items-center justify-between px-5 py-4 md:px-8 md:py-5">
+    <div className="mx-auto max-w-[1280px] rounded-[28px] border border-white/60 bg-white/72 shadow-[0_10px_40px_rgba(15,23,42,0.08)] md:backdrop-blur-xl">
+      <nav
+        className="relative z-20 flex items-center justify-between px-5 py-4 md:px-8 md:py-5"
+        aria-label={isEn ? "Main" : "Principal"}
+      >
         <TransitionLink
           href={homeHref}
-          onClick={isHome ? (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); } : undefined}
+          onClick={isHome ? (e) => { e.preventDefault(); scrollToTop(); } : undefined}
           className="flex items-center gap-3 font-bold tracking-tight text-gray-900"
         >
           <BrandMark size={26} />

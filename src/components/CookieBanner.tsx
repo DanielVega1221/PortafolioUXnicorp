@@ -83,6 +83,11 @@ export default function CookieBanner() {
             {t.text}{" "}
             <Link
               href={t.policyHref}
+              // No prefetch: the banner appears on its own ~1.2 s after load,
+              // and Next would otherwise fetch the whole policy route (≈37 KB
+              // of RSC payload, parsed during hydration) just because the link
+              // entered the viewport. Nothing is lost: the link is one tap away.
+              prefetch={false}
               className="font-semibold text-[#974c67] underline-offset-2 hover:underline"
             >
               {t.policy}

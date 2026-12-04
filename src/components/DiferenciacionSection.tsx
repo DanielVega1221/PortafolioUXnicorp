@@ -1,24 +1,5 @@
-﻿"use client";
-
-import { Users, MessageCircle, Tag, Hammer, Heart } from "lucide-react";
-import { motion } from "framer-motion";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
-
-const sectionVariants = {
-  hidden: { opacity: 0, y: 64 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
-};
-
-const listVariants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.28 } },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.68, ease: EASE } },
-};
+﻿import { Users, MessageCircle, Tag, Hammer, Heart } from "lucide-react";
+import { revealDelay } from "@/lib/reveal";
 
 const items = [
   {
@@ -75,19 +56,16 @@ const items = [
 
 export default function DiferenciacionSection() {
   return (
-    <motion.section
+    <section
       id="diferenciacion"
+      data-reveal-group
       className="px-6 py-20 md:px-8 md:py-28"
-      variants={sectionVariants}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.18 }}
     >
-      <div className="mx-auto max-w-[1220px]">
+      <div className="mx-auto max-w-[1156px]">
 
-        <div className="mb-14">
+        <div className="reveal-item mb-14">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#974c67]">
-            Cómo trabajamos
+            Qué nos distingue
           </p>
           <h2 className="mt-4 max-w-xl text-[2.1rem] font-extrabold leading-[0.97] tracking-[-0.05em] text-gray-900 md:text-[2.8rem] lg:text-[3.1rem]">
             Claridad, criterio y acompañamiento.
@@ -97,20 +75,20 @@ export default function DiferenciacionSection() {
           </p>
         </div>
 
-        <motion.div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }} variants={listVariants}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
           {items.map((item, i) => {
             const Icon = item.icon;
             return (
-              <motion.div
+              <div
                 key={i}
-                variants={itemVariants}
-                className="grid gap-y-4 lg:grid-cols-[4rem_1fr] lg:items-center lg:gap-x-8 lg:gap-y-0"
+                className="reveal-item grid gap-y-4 lg:grid-cols-[4rem_1fr] lg:items-center lg:gap-x-8 lg:gap-y-0"
                 style={{
                   borderRadius: "1.5rem",
                   padding: "2rem 2.5rem",
                   background: item.cardBg,
                   border: "1px solid rgba(255,255,255,0.6)",
                   boxShadow: "0 2px 16px rgba(0,0,0,0.04)",
+                  ...revealDelay(100 + i * 90),
                 }}
               >
                 <div
@@ -168,13 +146,12 @@ export default function DiferenciacionSection() {
                     {item.texto}
                   </p>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
-        </motion.div>
+        </div>
 
       </div>
-    </motion.section>
+    </section>
   );
 }
- 

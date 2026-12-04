@@ -1,23 +1,4 @@
-﻿"use client";
-
-import { motion } from "framer-motion";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
-
-const sectionVariants = {
-  hidden: { opacity: 0, y: 64 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
-};
-
-const listVariants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.28 } },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.68, ease: EASE } },
-};
+﻿import { revealDelay } from "@/lib/reveal";
 
 const pasos = [
   {
@@ -89,17 +70,14 @@ const pasos = [
 
 export default function ProcesoSection() {
   return (
-    <motion.section
+    <section
       id="proceso"
+      data-reveal-group
       className="px-6 py-20 md:px-8 md:py-28"
-      variants={sectionVariants}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.18 }}
     >
-      <div className="mx-auto max-w-[1220px]">
+      <div className="mx-auto max-w-[1156px]">
 
-        <div className="mb-14">
+        <div className="reveal-item mb-14">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#974c67]">
             Cómo trabajamos
           </p>
@@ -111,15 +89,11 @@ export default function ProcesoSection() {
           </p>
         </div>
 
-        <motion.div
-          className="grid grid-cols-1 gap-5 lg:grid-cols-2"
-          variants={listVariants}
-        >
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {pasos.map((paso, i) => (
-            <motion.div
+            <div
               key={paso.num}
-              variants={itemVariants}
-              className={i === 0 ? "lg:col-span-2" : ""}
+              className={`reveal-item ${i === 0 ? "lg:col-span-2" : ""}`}
               style={{
                 position: "relative",
                 borderRadius: "1.5rem",
@@ -134,6 +108,7 @@ export default function ProcesoSection() {
                 boxShadow: paso.featured
                   ? "0 8px 40px rgba(243,122,166,0.25)"
                   : "0 2px 16px rgba(0,0,0,0.04)",
+                ...revealDelay(120 + i * 110),
               }}
             >
               <span
@@ -197,15 +172,15 @@ export default function ProcesoSection() {
                   {paso.texto}
                 </p>
               </div>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
 
         <p className="mt-8 text-[0.78rem] text-gray-500">
           * La primera reunión es siempre sin costo. Si después de hablar no tiene sentido avanzar, no hay ningún problema.
         </p>
 
       </div>
-    </motion.section>
+    </section>
   );
 }

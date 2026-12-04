@@ -1,5 +1,5 @@
 import TransitionLink from "@/components/TransitionLink";
-import { CurrencyToggle } from "@/app/servicios/CurrencyToggle";
+import { CurrencyToggle } from "@/app/_shared/servicios/CurrencyToggle";
 
 type Locale = "es" | "en";
 
@@ -15,11 +15,7 @@ const contentByLocale = {
     titleLine1: "Lo que hacemos,",
     titleLine2: "cómo y cuánto cuesta.",
     description:
-      "Tres tipos de proyecto. Precios reales. Cada página tiene el detalle completo de etapas, qué incluye y qué no.",
-    navLinks: [
-      { label: "Casos", href: "/casos" },
-      { label: "Nosotros", href: "/nosotros" },
-    ],
+      "Webs, tiendas y sistemas a medida. Precios reales. Cada página tiene el detalle completo de etapas, qué incluye y qué no.",
   },
   en: {
     backHref: "/en",
@@ -28,11 +24,7 @@ const contentByLocale = {
     titleLine1: "What we do,",
     titleLine2: "how and how much it costs.",
     description:
-      "Three types of project. Real pricing. Each page has the full detail of stages, what's included and what's not.",
-    navLinks: [
-      { label: "Cases", href: "/en/casos" },
-      { label: "About", href: "/en/about" },
-    ],
+      "Websites, e-commerce and custom systems. Real pricing. Each page has the full detail of stages, what's included and what's not.",
   },
 } as const;
 
@@ -41,9 +33,9 @@ export default function ServicesPageHeader({ locale }: ServicesPageHeaderProps) 
 
   return (
     <>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex items-center">
         <TransitionLink href={content.backHref} className="brand-back-link">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
             <path
               d="M9 2.5L5 7l4 4.5"
               stroke="currentColor"
@@ -54,13 +46,6 @@ export default function ServicesPageHeader({ locale }: ServicesPageHeaderProps) 
           </svg>
           {content.backLabel}
         </TransitionLink>
-        <nav className="hidden items-center gap-5 text-[0.8rem] font-medium text-gray-500 md:flex">
-          {content.navLinks.map((link) => (
-            <TransitionLink key={link.href} href={link.href} className="transition-colors hover:text-gray-700">
-              {link.label}
-            </TransitionLink>
-          ))}
-        </nav>
       </div>
 
       <div className="mb-10">

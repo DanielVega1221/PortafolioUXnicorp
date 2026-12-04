@@ -1,18 +1,17 @@
-﻿"use client";
+﻿import Image from "next/image";
+import ContactoForm from "@/components/ContactoForm";
+import CopyEmailButton from "@/components/CopyEmailButton";
+import { GA_EVENTS } from "@/lib/analytics";
 
-import React, { useState } from "react";
-import Image from "next/image";
-import { Mail } from "lucide-react";
-
-const GONZALO_WA = "5493834368748";
-const AILIN_WA = "5491123504530";
-const EMAIL = "uxnicorp@gmail.com";
-
-const TIPOS = ["Landing Page", "E-commerce", "Sistema de Gestión", "No sé todavía"];
+// Analytics travels as data attributes: GoogleAnalytics listens once at the
+// document level, so these links stay server-rendered instead of dragging a
+// large client subtree into hydration.
+const TEAM_GA = (nombre: string) =>
+  JSON.stringify({ location: "contact_team", member: nombre });
 
 function LinkedInIcon({ size = 14 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
       <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
     </svg>
   );
@@ -20,42 +19,37 @@ function LinkedInIcon({ size = 14 }: { size?: number }) {
 
 function WhatsAppIcon({ size = 16 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
       <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
     </svg>
   );
 }
 
-const inputStyle: React.CSSProperties = {
-  width: "100%",
-  padding: "0.7rem 1rem",
-  borderRadius: "0.75rem",
-  border: "1px solid rgba(0,0,0,0.09)",
-  background: "rgba(255,255,255,0.82)",
-  fontSize: "0.875rem",
-  color: "#111",
-  outline: "none",
-  fontFamily: "inherit",
-  boxSizing: "border-box",
-  boxShadow: "0 1px 4px rgba(0,0,0,0.04)",
-};
-
-const labelStyle: React.CSSProperties = {
-  display: "block",
-  fontSize: "0.65rem",
-  fontWeight: 700,
-  letterSpacing: "0.15em",
-  textTransform: "uppercase",
-  color: "rgba(0,0,0,0.38)",
-  marginBottom: "0.4rem",
-};
+function MailIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+    </svg>
+  );
+}
 
 const equipo = [
   {
     nombre: "Gonzalo",
     foto: "/Fotos/Daniel.jpg",
     tagline: "Escribime, te respondo el mismo día.",
-    wa: GONZALO_WA,
+    wa: "5493834368748",
     linkedin: "https://www.linkedin.com/in/gonzalo-daniel-vega/",
     bg: "linear-gradient(135deg, rgba(254,220,210,0.9) 0%, rgba(248,200,220,0.8) 100%)",
     ring: "rgba(243,122,166,0.55)",
@@ -64,7 +58,7 @@ const equipo = [
     nombre: "Ailin",
     foto: "/Fotos/Ailin.jpg",
     tagline: "Contame de tu proyecto.",
-    wa: AILIN_WA,
+    wa: "5491123504530",
     linkedin: "https://www.linkedin.com/in/ailin-torrente-299994374/",
     bg: "linear-gradient(135deg, rgba(242,212,252,0.85) 0%, rgba(224,188,242,0.8) 100%)",
     ring: "rgba(176,96,160,0.5)",
@@ -80,43 +74,30 @@ const equipo = [
   },
 ];
 
-export default function ContactoSection() {
-  const [form, setForm] = useState({ nombre: "", email: "", tipo: "", mensaje: "", website: "" });
-  const [sendMode, setSendMode] = useState<"whatsapp" | "email">("whatsapp");
+type ContactoSectionProps = {
+  /**
+   * Context of the page rendering the form. The project type is pre-selected and
+   * the message starts with a line about what the visitor is looking for, so a
+   * service page hands over the conversation already started.
+   */
+  context?: {
+    tipo?: string;
+    mensaje?: string;
+  };
+};
 
-  function handleChange(
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  }
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (form.website) return;
-    if (sendMode === "whatsapp") {
-      const texto = `Hola UXNICORP!\nSoy ${form.nombre} (${form.email})\n\nProyecto: ${
-        form.tipo || "Sin especificar"
-      }\n\n${form.mensaje}`;
-      window.open(
-        `https://wa.me/${GONZALO_WA}?text=${encodeURIComponent(texto)}`,
-        "_blank",
-        "noopener,noreferrer"
-      );
-    } else {
-      const subject = `Consulta de ${form.nombre} — ${form.tipo || "Proyecto"}`;
-      const body = `Nombre: ${form.nombre}\nEmail: ${form.email}\n\nTipo de proyecto: ${
-        form.tipo || "Sin especificar"
-      }\n\nMensaje:\n${form.mensaje}`;
-      window.open(
-        `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
-        "_self"
-      );
-    }
-  }
-
+/**
+ * Contact section.
+ *
+ * Server component: only the form (`ContactoForm`) is a client island. The
+ * heading, the team cards and the direct WhatsApp/email links render as plain
+ * HTML with `data-ga-*` attributes for the delegated analytics listener, so the
+ * first load does not hydrate this whole block.
+ */
+export default function ContactoSection({ context }: ContactoSectionProps = {}) {
   return (
     <section id="contacto" className="px-6 py-20 md:px-8 md:py-28">
-      <div className="mx-auto max-w-[1220px]">
+      <div className="mx-auto max-w-[1156px]">
 
         <div className="mb-14">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#974c67]">
@@ -147,31 +128,31 @@ export default function ContactoSection() {
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "1.25rem", flex: 1, minWidth: 0 }}>
                   <div
-                  style={{
-                    width: "3.75rem",
-                    height: "3.75rem",
-                    borderRadius: "50%",
-                    overflow: "hidden",
-                    flexShrink: 0,
-                    boxShadow: `0 0 0 3px ${p.ring}, 0 4px 16px rgba(0,0,0,0.10)`,
-                  }}
-                >
-                  <Image
-                    src={p.foto}
-                    alt={p.nombre}
-                    width={60}
-                    height={60}
-                    sizes="60px"
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                  />
-                </div>
+                    style={{
+                      width: "3.75rem",
+                      height: "3.75rem",
+                      borderRadius: "50%",
+                      overflow: "hidden",
+                      flexShrink: 0,
+                      boxShadow: `0 0 0 3px ${p.ring}, 0 4px 16px rgba(0,0,0,0.10)`,
+                    }}
+                  >
+                    <Image
+                      src={p.foto}
+                      alt={p.nombre}
+                      width={60}
+                      height={60}
+                      sizes="60px"
+                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                    />
+                  </div>
 
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontWeight: 800, fontSize: "1.05rem", color: "#111", margin: "0 0 0.3rem 0", letterSpacing: "-0.02em" }}>
-                    {p.nombre}
-                  </p>
-                  <p style={{ fontSize: "0.73rem", color: "rgba(0,0,0,0.45)", margin: 0 }}>
-{p.tagline}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p style={{ fontWeight: 800, fontSize: "1.05rem", color: "#111", margin: "0 0 0.3rem 0", letterSpacing: "-0.02em" }}>
+                      {p.nombre}
+                    </p>
+                    <p style={{ fontSize: "0.73rem", color: "rgba(0,0,0,0.45)", margin: 0 }}>
+                      {p.tagline}
                     </p>
                   </div>
                 </div>
@@ -182,6 +163,8 @@ export default function ContactoSection() {
                       href={`https://wa.me/${p.wa}`}
                       target="_blank"
                       rel="noopener noreferrer"
+                      data-ga-event={GA_EVENTS.whatsapp}
+                      data-ga-params={TEAM_GA(p.nombre)}
                       style={{
                         display: "flex",
                         alignItems: "center",
@@ -245,215 +228,35 @@ export default function ContactoSection() {
                   height: "2.4rem",
                   borderRadius: "0.75rem",
                   background: "rgba(180,130,120,0.15)",
+                  color: "#8a5050",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   flexShrink: 0,
                 }}
               >
-                <Mail size={15} style={{ color: "#8a5050" }} />
+                <MailIcon size={15} />
               </div>
               <div>
                 <p style={{ fontSize: "0.62rem", fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "#8a5050", margin: "0 0 0.2rem 0" }}>
-                  Consultas puntuales
+                  Email
                 </p>
-                <a
-                  href={`mailto:${EMAIL}`}
-                  style={{ fontSize: "0.875rem", fontWeight: 600, color: "#111", textDecoration: "none" }}
-                >
-                  {EMAIL}
-                </a>
+                <p style={{ fontSize: "0.875rem", fontWeight: 600, color: "#111", margin: "0 0 0.6rem 0" }}>
+                  ¿Querés mandarnos una propuesta?
+                </p>
+                <CopyEmailButton
+                  locale="es"
+                  location="contact_section"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#8a5050]/25 bg-white/70 px-3 py-1.5 text-xs font-bold text-[#8a5050] transition-colors hover:bg-white"
+                />
               </div>
             </div>
           </div>
 
-          <form
-            onSubmit={handleSubmit}
-            style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}
-          >
-            <div
-              aria-hidden="true"
-              style={{
-                position: "absolute",
-                left: "-9999px",
-                top: "-9999px",
-                width: "1px",
-                height: "1px",
-                overflow: "hidden",
-              }}
-            >
-              <label htmlFor="website">Website</label>
-              <input
-                id="website"
-                type="text"
-                name="website"
-                value={form.website}
-                onChange={handleChange}
-                tabIndex={-1}
-                autoComplete="off"
-              />
-            </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="nombre" style={labelStyle}>Nombre</label>
-                <input
-                  id="nombre"
-                  type="text"
-                  name="nombre"
-                  value={form.nombre}
-                  onChange={handleChange}
-                  required
-                  placeholder="Tu nombre"
-                  style={inputStyle}
-                />
-              </div>
-              <div>
-                <label htmlFor="email" style={labelStyle}>Email</label>
-                <input
-                  id="email"
-                  type="email"
-                  name="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  required
-                  placeholder="tu@email.com"
-                  style={inputStyle}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="tipo" style={labelStyle}>Tipo de proyecto</label>
-              <select
-                id="tipo"
-                name="tipo"
-                value={form.tipo}
-                onChange={handleChange}
-                style={{ ...inputStyle, cursor: "pointer" }}
-              >
-                <option value="">Elegí una opción</option>
-                {TIPOS.map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="mensaje" style={labelStyle}>Mensaje</label>
-              <textarea
-                id="mensaje"
-                name="mensaje"
-                value={form.mensaje}
-                onChange={handleChange}
-                required
-                rows={5}
-                placeholder="Contanos qué necesitás…"
-                style={{ ...inputStyle, resize: "vertical", minHeight: "130px" }}
-              />
-            </div>
-
-            <div
-              style={{
-                display: "flex",
-                background: "rgba(0,0,0,0.05)",
-                borderRadius: "0.75rem",
-                padding: "0.25rem",
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => setSendMode("whatsapp")}
-                style={{
-                  flex: 1,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "0.4rem",
-                  padding: "0.55rem 1rem",
-                  borderRadius: "0.55rem",
-                  border: "none",
-                  cursor: "pointer",
-                  fontFamily: "inherit",
-                  fontSize: "0.8rem",
-                  fontWeight: 700,
-                  background: sendMode === "whatsapp" ? "#fff" : "transparent",
-                  color: sendMode === "whatsapp" ? "#1e7a4a" : "rgba(0,0,0,0.38)",
-                  boxShadow: sendMode === "whatsapp" ? "0 1px 6px rgba(0,0,0,0.10)" : "none",
-                  transition: "all 0.18s",
-                }}
-              >
-                <WhatsAppIcon size={14} />
-                WhatsApp
-              </button>
-              <button
-                type="button"
-                onClick={() => setSendMode("email")}
-                style={{
-                  flex: 1,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "0.4rem",
-                  padding: "0.55rem 1rem",
-                  borderRadius: "0.55rem",
-                  border: "none",
-                  cursor: "pointer",
-                  fontFamily: "inherit",
-                  fontSize: "0.8rem",
-                  fontWeight: 700,
-                  background: sendMode === "email" ? "#fff" : "transparent",
-                  color: sendMode === "email" ? "#0a66c2" : "rgba(0,0,0,0.38)",
-                  boxShadow: sendMode === "email" ? "0 1px 6px rgba(0,0,0,0.10)" : "none",
-                  transition: "all 0.18s",
-                }}
-              >
-                <Mail size={14} />
-                Email
-              </button>
-            </div>
-
-            <button
-              type="submit"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "0.55rem",
-                padding: "0.9rem 2rem",
-                borderRadius: "0.875rem",
-                background: sendMode === "whatsapp"
-                  ? "linear-gradient(135deg, #389a70 0%, #287a54 100%)"
-                  : "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
-                color: "#fff",
-                fontWeight: 700,
-                fontSize: "0.95rem",
-                border: "none",
-                cursor: "pointer",
-                boxShadow: sendMode === "whatsapp"
-                  ? "0 4px 20px rgba(56,154,112,0.28)"
-                  : "0 4px 20px rgba(37,99,235,0.28)",
-                letterSpacing: "-0.01em",
-                fontFamily: "inherit",
-                transition: "all 0.18s",
-              }}
-            >
-              {sendMode === "whatsapp" ? (
-                <><WhatsAppIcon size={18} /> Enviar por WhatsApp</>
-              ) : (
-                <><Mail size={18} /> Enviar por Email</>
-              )}
-            </button>
-
-            <p style={{ fontSize: "0.72rem", color: "rgba(0,0,0,0.32)", margin: 0, textAlign: "center" }}>
-              {sendMode === "whatsapp"
-                ? "Tu mensaje llega directo. Sin intermediarios."
-                : "Te respondemos a tu email en menos de 24 horas."}
-            </p>
-          </form>
+          <ContactoForm context={context} />
 
         </div>
       </div>
     </section>
   );
 }
- 

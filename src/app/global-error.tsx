@@ -14,7 +14,7 @@ export default function GlobalError({
   return (
     <html lang="es">
       <body style={{ margin: 0 }}>
-        <main
+        <main id="main" tabIndex={-1}
           style={{
             minHeight: "100vh",
             display: "flex",

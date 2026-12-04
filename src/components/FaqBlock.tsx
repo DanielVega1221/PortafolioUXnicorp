@@ -1,3 +1,5 @@
+import JsonLd from "@/components/JsonLd";
+
 export type FaqItem = {
   q: string;
   a: string;
@@ -39,10 +41,7 @@ export default function FaqBlock({
       aria-label={label}
       style={{ marginBottom: "2.5rem" }}
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <div className="mb-8">
         <p
           className="text-sm font-semibold uppercase tracking-[0.24em]"

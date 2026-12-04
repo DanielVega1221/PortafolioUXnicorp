@@ -1,54 +1,90 @@
 # UXnicorp
 
-> UXnicorp es un estudio de desarrollo web y UX en Argentina. Pensamos el negocio antes de abrir el editor: diseño, código y estrategia en un solo equipo. Desarrollamos landing pages, tiendas online, sistemas de gestión a medida y webs institucionales para negocios en Argentina.
+> UXnicorp es un estudio de desarrollo web y UX en Argentina. Hablás directamente con quienes construyen. Pensamos el negocio antes de abrir el editor: diseño, código y estrategia en un solo equipo. Desarrollamos webs, landing pages, tiendas online, sistemas de gestión a medida y rediseños web para pymes.
 
-- [Inicio](https://www.uxnicorp.com.ar): Agencia de Desarrollo Web y UX en Argentina
-- [Servicios](https://www.uxnicorp.com.ar/servicios): Landing pages, e-commerce y sistemas de gestión web a medida
-- [Sistemas de gestión por industria](https://www.uxnicorp.com.ar/servicios/sistemas-apps): Software a medida para restaurantes, clínicas, inmobiliarias, gimnasios y más
-- [Casos](https://www.uxnicorp.com.ar/casos): Casos reales de clientes con resultados
-- [Blog](https://www.uxnicorp.com.ar/blog): Artículos sobre desarrollo web, UX y negocios digitales
-- [Contacto](https://www.uxnicorp.com.ar/#contacto): Presupuestos y consultas
+- [Inicio](https://uxnicorp.com): Agencia de Desarrollo Web y UX en Argentina
+- [Servicios](https://uxnicorp.com/servicios): Landing pages, e-commerce y sistemas de gestión web a medida
+- [Sistemas de gestión por industria](https://uxnicorp.com/servicios/sistemas-gestion): Software a medida para restaurantes, clínicas, inmobiliarias, gimnasios, ferreterías y más
+- [Rediseño web](https://uxnicorp.com/redisenio-web): Rediseñamos tu web para generar más consultas
+- [Casos](https://uxnicorp.com/casos): Casos reales de clientes con resultados
+- [Blog](https://uxnicorp.com/blog): Artículos sobre desarrollo web, UX y negocios digitales
+- [Contacto](https://uxnicorp.com/#contacto): Presupuestos y consultas
 
 ## Servicios
 
-- [Landing pages y webs institucionales](https://www.uxnicorp.com.ar/servicios/landing-page): Diseño UX, copy y desarrollo incluidos
-- [E-commerce](https://www.uxnicorp.com.ar/servicios/ecommerce): Tiendas online a medida, catálogo, pagos y panel propio
-- [Sistemas de gestión](https://www.uxnicorp.com.ar/servicios/sistemas-apps): ERP, CRM, stock y facturación web a medida
+- [Landing pages y webs institucionales](https://uxnicorp.com/servicios/landing-page): Diseño UX, copy y desarrollo incluidos
+- [E-commerce](https://uxnicorp.com/servicios/ecommerce): Tiendas online a medida, catálogo, pagos y panel propio
+- [Sistemas de gestión](https://uxnicorp.com/servicios/sistemas-apps): ERP, CRM, stock y facturación web a medida
+- [Sistemas de gestión por industria](https://uxnicorp.com/servicios/sistemas-gestion): Hub con software a medida para restaurantes, clínicas, inmobiliarias, gimnasios, ferreterías y más
+- [Rediseño web](https://uxnicorp.com/redisenio-web): Auditoría, optimización de conversión y rediseño enfocado a consultas
+- [Website redesign (EN)](https://uxnicorp.com/en/redesign-web): Redesign to generate more enquiries
 
 ## Desarrollo web por provincia
 
-- [Desarrollo web en CABA](https://www.uxnicorp.com.ar/desarrollo-web/caba): Landing pages, e-commerce y software a medida para estudios jurídicos, inmobiliarias, clínicas, restaurantes y hoteles porteños
-- [Desarrollo web en Provincia de Buenos Aires](https://www.uxnicorp.com.ar/desarrollo-web/buenos-aires): Webs y sistemas para restaurantes, clínicas, gimnasios, ferreterías y concesionarias bonaerenses
-- [Desarrollo web en Córdoba](https://www.uxnicorp.com.ar/desarrollo-web/cordoba): Landing pages, tiendas online y sistemas de gestión para restaurantes, inmobiliarias, clínicas, talleres y constructoras
-- [Desarrollo web en Mendoza](https://www.uxnicorp.com.ar/desarrollo-web/mendoza): Webs y software para hoteles, restaurantes, constructoras, inmobiliarias y viñedos mendocinos
-- [Desarrollo web en Neuquén](https://www.uxnicorp.com.ar/desarrollo-web/neuquen): Sistemas de gestión y webs para constructoras, clínicas, concesionarias, hoteles y talleres neuquinos
-- [Desarrollo web en Santa Fe](https://www.uxnicorp.com.ar/desarrollo-web/santa-fe): Webs y software para constructoras, inmobiliarias, restaurantes, gimnasios y ferreterías santafesinas
-- [Desarrollo web en Salta](https://www.uxnicorp.com.ar/desarrollo-web/salta): Webs para hoteles, restaurantes, clínicas, inmobiliarias y gimnasios del norte argentino
-- [Desarrollo web en Tucumán](https://www.uxnicorp.com.ar/desarrollo-web/tucuman): Landing pages, e-commerce y software a medida para restaurantes, clínicas, inmobiliarias, gimnasios y constructoras
+- [Desarrollo web en CABA](https://uxnicorp.com/desarrollo-web/caba): Landing pages, e-commerce y software a medida para estudios jurídicos, inmobiliarias, clínicas, restaurantes y hoteles porteños
+- [Desarrollo web en Provincia de Buenos Aires](https://uxnicorp.com/desarrollo-web/buenos-aires): Webs y sistemas para restaurantes, clínicas, gimnasios, ferreterías y concesionarias bonaerenses
+- [Desarrollo web en Córdoba](https://uxnicorp.com/desarrollo-web/cordoba): Landing pages, tiendas online y sistemas de gestión para restaurantes, inmobiliarias, clínicas, talleres y constructoras
+- [Desarrollo web en Mendoza](https://uxnicorp.com/desarrollo-web/mendoza): Webs y software para hoteles, restaurantes, constructoras, inmobiliarias y viñedos mendocinos
+- [Desarrollo web en Neuquén](https://uxnicorp.com/desarrollo-web/neuquen): Sistemas de gestión y webs para constructoras, clínicas, concesionarias, hoteles y talleres neuquinos
+- [Desarrollo web en Santa Fe](https://uxnicorp.com/desarrollo-web/santa-fe): Webs y software para constructoras, inmobiliarias, restaurantes, gimnasios y ferreterías santafesinas
+- [Desarrollo web en Salta](https://uxnicorp.com/desarrollo-web/salta): Webs para hoteles, restaurantes, clínicas, inmobiliarias y gimnasios del norte argentino
+- [Desarrollo web en Tucumán](https://uxnicorp.com/desarrollo-web/tucuman): Landing pages, e-commerce y software a medida para restaurantes, clínicas, inmobiliarias, gimnasios y constructoras
+- [Desarrollo web en Catamarca](https://uxnicorp.com/desarrollo-web/catamarca): Webs y software a medida para hoteles, restaurantes, clínicas, inmobiliarias y comercios del NOA
+- [Desarrollo web en Entre Ríos](https://uxnicorp.com/desarrollo-web/entre-rios): Landing pages, tiendas online y sistemas para hoteles, restaurantes, inmobiliarias, clínicas y ferreterías del litoral
+- [Desarrollo web en Chaco](https://uxnicorp.com/desarrollo-web/chaco): Webs y sistemas de gestión para gimnasios, clínicas, concesionarias, ferreterías y restaurantes chaqueños
+- [Desarrollo web en Misiones](https://uxnicorp.com/desarrollo-web/misiones): Landing pages, reservas online y sistemas para hoteles, restaurantes, clínicas, inmobiliarias y gimnasios de Misiones
 
 ## Casos y conceptos
 
-- [Casos](https://www.uxnicorp.com.ar/casos): Casos reales de clientes con resultados
-- [Concepto: Web para Arquitectura](https://www.uxnicorp.com.ar/conceptos/arquitectura): Cómo pensamos un sitio para despachos y estudios de arquitectura
-- [Concepto: Web para Gastronomía](https://www.uxnicorp.com.ar/conceptos/gastronomia): Cómo pensamos un sitio para restaurantes y bares
-- [Cases (EN)](https://www.uxnicorp.com.ar/en/casos): Real client cases with results
-- [Concept: Architecture websites](https://www.uxnicorp.com.ar/en/conceptos/arquitectura): How we approach architecture studio sites
-- [Concept: Restaurant websites](https://www.uxnicorp.com.ar/en/conceptos/gastronomia): How we approach restaurant and bar sites
+- [Casos](https://uxnicorp.com/casos): Casos reales de clientes con resultados
+- [Concepto: Web para Arquitectura](https://uxnicorp.com/conceptos/arquitectura): Cómo pensamos un sitio para despachos y estudios de arquitectura
+- [Concepto: Web para Gastronomía](https://uxnicorp.com/conceptos/gastronomia): Cómo pensamos un sitio para restaurantes y bares
+- [Cases (EN)](https://uxnicorp.com/en/casos): Real client cases with results
+- [Concept: Architecture websites](https://uxnicorp.com/en/conceptos/arquitectura): How we approach architecture studio sites
+- [Concept: Restaurant websites](https://uxnicorp.com/en/conceptos/gastronomia): How we approach restaurant and bar sites
 
 ## Blog
 
-- [Cuánto cuesta una web en Argentina en 2026](https://www.uxnicorp.com.ar/blog/cuanto-cuesta-una-web-argentina-2026)
-- [Por qué la web de una empresa de áridos no se piensa para el que compra arena](https://www.uxnicorp.com.ar/blog/comercial-rio-hondo-entender-antes-de-hacer)
-- [Wix, Tienda Nube o desarrollo a medida: cuándo conviene cada uno](https://www.uxnicorp.com.ar/blog/wix-tiendanube-o-desarrollo-a-medida)
-- [Los 5 sistemas de gestión que más piden las pymes del NOA (y cuál necesita tu negocio)](https://www.uxnicorp.com.ar/blog/sistemas-gestion-pymes-noa)
-- [How much does a website cost in Argentina in 2026](https://www.uxnicorp.com.ar/en/blog/cuanto-cuesta-una-web-argentina-2026): Custom web development cost analysis with real project data
-- [Why an aggregates company's website isn't built for the person buying sand](https://www.uxnicorp.com.ar/en/blog/comercial-rio-hondo-entender-antes-de-hacer): Understanding the business behind a project before building the site
-- [Wix, hosted store builders or custom development: when each one makes sense](https://www.uxnicorp.com.ar/en/blog/wix-tiendanube-o-desarrollo-a-medida): Choosing the right stack based on your goal
-- [The 5 management systems most requested by SMEs in northern Argentina](https://www.uxnicorp.com.ar/en/blog/sistemas-gestion-pymes-noa): Custom software needs for SMEs in the NOA region
+- [Cuánto cuesta una web en Argentina en 2026](https://uxnicorp.com/blog/cuanto-cuesta-una-web-argentina-2026)
+- [Comercial Río Hondo: entender antes de diseñar](https://uxnicorp.com/blog/comercial-rio-hondo-entender-antes-de-hacer)
+- [Wix vs. Tienda Nube vs. desarrollo a medida](https://uxnicorp.com/blog/wix-tiendanube-o-desarrollo-a-medida)
+- [Los 5 sistemas de gestión que piden las pymes del NOA](https://uxnicorp.com/blog/sistemas-gestion-pymes-noa)
+- [ERP a medida vs. sistema enlatado: cuál elegir](https://uxnicorp.com/blog/erp-a-medida-vs-sistema-enlatado-pymes)
+- [Sistema para ferretería: cuánto cuesta en Argentina](https://uxnicorp.com/blog/cuanto-cuesta-sistema-ferreteria-argentina-2026)
+- [Landing page vs. sitio institucional: cuál necesitás](https://uxnicorp.com/blog/landing-page-vs-sitio-institucional-2026)
+- [Sistema de gestión para clínicas: guía 2026](https://uxnicorp.com/blog/sistema-gestion-clinicas-consultorios-2026)
+- [IA para hacer páginas web: arrancar o escalar](https://uxnicorp.com/blog/ia-para-hacer-paginas-web-arrancar-o-escalar)
+- [Cómo elegir una agencia de desarrollo web](https://uxnicorp.com/blog/como-elegir-agencia-desarrollo-web)
+- [Landing page para arquitectos: qué debe tener](https://uxnicorp.com/blog/landing-page-para-arquitectos-y-estudios)
+- [How much does a website cost in Argentina in 2026](https://uxnicorp.com/en/blog/cuanto-cuesta-una-web-argentina-2026): Custom web development cost analysis with real project data
+- [Why an aggregates company's website isn't built for the person buying sand](https://uxnicorp.com/en/blog/comercial-rio-hondo-entender-antes-de-hacer): Understanding the business behind a project before building the site
+- [Wix, hosted store builders or custom development: when each one makes sense](https://uxnicorp.com/en/blog/wix-tiendanube-o-desarrollo-a-medida): Choosing the right stack based on your goal
+- [The 5 management systems most requested by SMEs in northern Argentina](https://uxnicorp.com/en/blog/sistemas-gestion-pymes-noa): Custom software needs for SMEs in the NOA region
+- [Custom ERP software vs. off-the-shelf systems: which one fits your SME](https://uxnicorp.com/en/blog/erp-a-medida-vs-sistema-enlatado-pymes): Cost, limits and the concrete criteria to choose
+- [How much does a management system for a hardware store cost in Argentina (2026 guide)](https://uxnicorp.com/en/blog/cuanto-cuesta-sistema-ferreteria-argentina-2026): Real development pricing broken down by module
+- [Landing page vs. corporate website: which one does your business need in 2026](https://uxnicorp.com/en/blog/landing-page-vs-sitio-institucional-2026): Goal, scope and investment of each one
+- [Clinic and practice management system: how to choose (2026)](https://uxnicorp.com/en/blog/sistema-gestion-clinicas-consultorios-2026): Essential modules, SaaS vs. custom software and real costs
+- [AI for websites: fine to start, hard to scale](https://uxnicorp.com/en/blog/ia-para-hacer-paginas-web-arrancar-o-escalar): When AI is enough to get started and when technical judgement is needed to scale
+- [How to choose a web development agency](https://uxnicorp.com/en/blog/como-elegir-agencia-desarrollo-web): Scope, ownership of the code and the pricing criteria to compare
+- [Landing page for architects: what it needs](https://uxnicorp.com/en/blog/landing-page-para-arquitectos-y-estudios): Turning visits into enquiries for an architecture studio
+
+## Categorías del blog
+
+- [Precios](https://uxnicorp.com/blog/categoria/precios): Cuánto cuesta una web, una tienda online o un sistema de gestión en Argentina
+- [Casos reales](https://uxnicorp.com/blog/categoria/casos-reales): Decisiones y aprendizajes detrás de proyectos reales
+- [Comparativas](https://uxnicorp.com/blog/categoria/comparativas): Comparativas entre plataformas, tipos de sitio y opciones de desarrollo
+- [Sistemas de gestión](https://uxnicorp.com/blog/categoria/sistemas-de-gestion): Guías sobre software a medida, ERP y sistemas de gestión para pymes
+
+## Herramientas
+
+- [UX Score](https://uxnicorp.com/ux-score): Diagnóstico gratis de tu web en 90 segundos (claridad, confianza, facilidad para avanzar y experiencia en el celular) con acciones priorizadas
+
+## Equipo
+
+- [Gonzalo Daniel Vega](https://uxnicorp.com/nosotros): Cofundador de UXnicorp
 
 ## Presencia
 
-- Email: uxnicorp@gmail.com
 - Teléfono / WhatsApp: +54 9 3834 368748
 - Instagram: https://www.instagram.com/uxnicorp/
 - LinkedIn: https://www.linkedin.com/company/uxnicorp
@@ -57,6 +93,7 @@
 
 UXnicorp is a web design & development studio from Argentina, helping businesses with custom landing pages, e-commerce and management systems.
 
-- [Home (EN)](https://www.uxnicorp.com.ar/en): Web design & development agency in Argentina
-- [Services (EN)](https://www.uxnicorp.com.ar/en/servicios): Landing pages, e-commerce, custom software
-- [Blog (EN)](https://www.uxnicorp.com.ar/en/blog): Articles on web development, UX and digital business
+- [Home (EN)](https://uxnicorp.com/en): Web design & development agency in Argentina
+- [Services (EN)](https://uxnicorp.com/en/servicios): Landing pages, e-commerce, custom software
+- [Blog (EN)](https://uxnicorp.com/en/blog): Articles on web development, UX and digital business
+- [UX Score (EN)](https://uxnicorp.com/en/ux-score): Free 90-second website diagnosis (clarity, trust, ease of moving forward and mobile experience) with prioritized actions

@@ -10,5 +10,8 @@ export default defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Lighthouse CI configs are CommonJS by contract (`lhci` loads them with
+    // require), so they cannot use ESM imports.
+    "lighthouserc*.cjs",
   ]),
 ]);

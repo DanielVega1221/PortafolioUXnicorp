@@ -1,0 +1,42 @@
+Blog cover images
+=================
+
+All images are CC0 (public domain): free for commercial use, no attribution
+required. Sourced through Openverse (https://openverse.org), which indexes
+CC0 collections such as StockSnap and Rawpixel.
+
+cuanto-cuesta-una-web-argentina-2026.jpg
+  Rawpixel — "MacBook CSS Code Web Design"
+
+comercial-rio-hondo-entender-antes-de-hacer.jpg
+  StockSnap — "Team Meeting"
+
+wix-tiendanube-o-desarrollo-a-medida.jpg
+  Rawpixel — "Software developer programming code black"
+
+sistemas-gestion-pymes-noa.jpg
+  Rawpixel — "Free warehouse photo"
+
+erp-a-medida-vs-sistema-enlatado-pymes.jpg
+  StockSnap — "Analytics Charts"
+
+cuanto-cuesta-sistema-ferreteria-argentina-2026.jpg
+  Rawpixel — "Workshop Tools"
+
+landing-page-vs-sitio-institucional-2026.jpg
+  Rawpixel — "Web Design On Computer"
+
+sistema-gestion-clinicas-consultorios-2026.jpg
+  StockSnap — "Doctor Patient"
+
+ia-para-hacer-paginas-web-arrancar-o-escalar.jpg
+  StockSnap — "Futuristic Circuits"
+
+como-elegir-agencia-desarrollo-web.jpg
+  StockSnap — "Conferenceroom Meeting"
+
+landing-page-para-arquitectos-y-estudios.jpg
+  Rawpixel — "Architect blueprint"
+
+software-erp-a-medida-cuanto-cuesta-argentina.jpg
+  StockSnap — "Accounting Finance"

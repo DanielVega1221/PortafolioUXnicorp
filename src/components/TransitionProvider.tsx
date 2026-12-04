@@ -2,21 +2,22 @@
 
 import {
   createContext,
-  useContext,
-  useState,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
-  ReactNode,
+  useState,
+  type ReactNode,
 } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { motion, useAnimation } from "framer-motion";
 import Image from "next/image";
+import { scrollToTarget } from "@/lib/scroll";
 
-const CLOSE_MS = 720;
-const OPEN_MS  = 680;
-const EASE: [number, number, number, number] = [0.76, 0, 0.24, 1];
+const CLOSE_MS = 820;
+const HOLD_MS = 140;
+const OPEN_MS = 800;
+const SAFETY_MS = 5000;
 
 type Phase = "idle" | "closing" | "opening";
 
@@ -32,62 +33,143 @@ const Ctx = createContext<TransitionCtx>({
 
 export const usePageTransition = () => useContext(Ctx);
 
+/**
+ * Page transition curtain.
+ *
+ * The animation is driven by CSS through `data-phase`; JavaScript only moves
+ * the phase along. That means the curtain can never get stuck mid-animation:
+ * if a timer is missed, the next phase change still resolves to a stable
+ * transform instead of a half-open overlay.
+ */
 export default function TransitionProvider({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<Phase>("idle");
-  const router      = useRouter();
-  const pathname    = usePathname();
-  const phaseRef    = useRef<Phase>("idle");
+  const router = useRouter();
+  const pathname = usePathname();
+  const phaseRef = useRef<Phase>("idle");
   const pathnameRef = useRef(pathname);
+  const timerRef = useRef<number | null>(null);
+  const safetyRef = useRef<number | null>(null);
 
-  useEffect(() => { pathnameRef.current = pathname; }, [pathname]);
+  useEffect(() => {
+    pathnameRef.current = pathname;
+  }, [pathname]);
 
-  const topControls = useAnimation();
-  const botControls = useAnimation();
-
-  const setPhaseSync = useCallback((p: Phase) => {
-    phaseRef.current = p;
-    setPhase(p);
+  const setPhaseSync = useCallback((next: Phase) => {
+    phaseRef.current = next;
+    setPhase(next);
   }, []);
 
-  const openCurtains = useCallback(async () => {
-    setPhaseSync("opening");
-    await Promise.all([
-      topControls.start({ y: "-100%", transition: { duration: OPEN_MS / 1000, ease: EASE } }),
-      botControls.start({ y:  "100%", transition: { duration: OPEN_MS / 1000, ease: EASE } }),
-    ]);
-    if (phaseRef.current === "opening") {
-      setPhaseSync("idle");
-    }
-  }, [topControls, botControls, setPhaseSync]);
+  const clearTimers = useCallback(() => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    if (safetyRef.current !== null) window.clearTimeout(safetyRef.current);
+    timerRef.current = null;
+    safetyRef.current = null;
+  }, []);
 
+  const openCurtains = useCallback(() => {
+    clearTimers();
+    setPhaseSync("opening");
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      if (phaseRef.current === "opening") setPhaseSync("idle");
+    }, OPEN_MS);
+  }, [clearTimers, setPhaseSync]);
+
+  // New route mounted: reveal it.
   useEffect(() => {
     if (phaseRef.current !== "closing") return;
     openCurtains();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
+  }, [pathname, openCurtains]);
 
   const navigate = useCallback(
     (href: string) => {
-      if (href === pathnameRef.current) return;
       if (phaseRef.current === "closing") return;
 
-      setPhaseSync("closing");
+      const hashIndex = href.indexOf("#");
+      const targetPath = hashIndex === -1 ? href : href.slice(0, hashIndex);
 
-      if (typeof sessionStorage !== "undefined") {
-        sessionStorage.setItem("uxn-intro", "1");
+      // Same page (e.g. "/#contacto"): no curtain, just move the viewport.
+      if (targetPath === pathnameRef.current) {
+        router.push(href);
+        if (hashIndex !== -1) {
+          const id = href.slice(hashIndex + 1);
+          if (id) requestAnimationFrame(() => scrollToTarget(id));
+        }
+        return;
       }
 
-      Promise.all([
-        topControls.start({ y: "0%", transition: { duration: CLOSE_MS / 1000, ease: EASE } }),
-        botControls.start({ y: "0%", transition: { duration: CLOSE_MS / 1000, ease: EASE } }),
-      ]).then(() => {
+      // Reduced motion: the curtain becomes a 1ms flash (see globals.css), so
+      // waiting CLOSE_MS before pushing would just feel like a frozen page.
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         router.push(href);
-      });
+        return;
+      }
+
+      clearTimers();
+      setPhaseSync("closing");
+
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = null;
+        router.push(href);
+
+        // If the route never resolves (offline, aborted), never leave the
+        // visitor behind a closed curtain.
+        safetyRef.current = window.setTimeout(() => {
+          safetyRef.current = null;
+          if (phaseRef.current === "closing") openCurtains();
+        }, SAFETY_MS);
+      }, CLOSE_MS + HOLD_MS);
     },
-    [router, topControls, botControls, setPhaseSync]
+    [clearTimers, openCurtains, router, setPhaseSync]
   );
 
   const onPageReady = useCallback(() => {}, []);
+
+  // One delegated listener for every `TransitionLink` on the page. The links
+  // themselves are plain server-rendered anchors, so no React state is shipped
+  // per link and the curtain still applies to all of them.
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      const target = event.target as Element | null;
+      const anchor = target?.closest?.("a") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      if (anchor.target && anchor.target !== "_self") return;
+      if (anchor.hasAttribute("download")) return;
+
+      const href = anchor.getAttribute("href");
+      if (!href) return;
+
+      // Same-page anchors go through the shared scroll layer too, so the
+      // smooth engine and the deferred home sections agree on the target.
+      // `#main` is the skip link: it must keep native focus behaviour.
+      if (href.startsWith("#")) {
+        if (href === "#main") return;
+        const id = href.slice(1);
+        if (!id) return;
+        event.preventDefault();
+        if (window.location.hash !== href) {
+          window.history.pushState(null, "", href);
+        }
+        scrollToTarget(id);
+        return;
+      }
+
+      // Only anchors that opted into the curtain get the page transition.
+      if (!anchor.hasAttribute("data-transition-link")) return;
+      if (!href.startsWith("/")) return;
+
+      event.preventDefault();
+      navigate(href);
+    };
+
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [navigate]);
+
+  useEffect(() => () => clearTimers(), [clearTimers]);
 
   const ctxValue = useMemo(
     () => ({ navigate, onPageReady }),
@@ -98,83 +180,22 @@ export default function TransitionProvider({ children }: { children: ReactNode }
     <Ctx.Provider value={ctxValue}>
       {children}
 
-      <div
-        style={{
-          position: "fixed",
-          inset: 0,
-          zIndex: 10000,
-          pointerEvents: phase !== "idle" ? "all" : "none",
-          background: phase !== "idle" ? "#fce8f0" : "transparent",
-        }}
-      >
-        <motion.div
-          initial={{ y: "-100%" }}
-          animate={topControls}
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: "50.5%",
-            background: "#fce8f0",
-          }}
-        />
+      <div className="page-curtain" data-phase={phase} aria-hidden="true">
+        <div className="page-curtain__panel page-curtain__panel--top" />
+        <div className="page-curtain__panel page-curtain__panel--bottom" />
 
-        <motion.div
-          initial={{ y: "100%" }}
-          animate={botControls}
-          style={{
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            right: 0,
-            height: "50.5%",
-            background: "#fce8f0",
-          }}
-        />
-
-        <motion.div
-          animate={{
-            opacity: phase === "idle" ? 0 : 1,
-            scale: phase === "opening" ? 0.92 : 1,
-          }}
-          transition={{
-            opacity: {
-              duration: 0.22,
-              delay: phase === "closing" ? (CLOSE_MS / 1000) * 0.55 : 0,
-            },
-            scale: { duration: 0.28 },
-          }}
-          style={{
-            position: "absolute",
-            inset: 0,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "0.65rem",
-          }}
-        >
-          <Image
-            src="/brand/logo-sm.png"
-            alt=""
-            width={51}
-            height={56}
-            sizes="56px"
-            priority
-          />
-          <span
-            style={{
-              fontSize: "0.55rem",
-              fontWeight: 600,
-              letterSpacing: "0.34em",
-              textTransform: "uppercase",
-              color: "#974c67",
-            }}
-          >
-            UXnicorp
-          </span>
-        </motion.div>
+        <div className="page-curtain__brand">
+          {phase !== "idle" && (
+            <Image
+              src="/brand/logo-sm.png"
+              alt=""
+              width={120}
+              height={133}
+              unoptimized
+            />
+          )}
+          <span>UXnicorp</span>
+        </div>
       </div>
     </Ctx.Provider>
   );

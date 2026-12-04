@@ -47,7 +47,7 @@ export default function LaParteHumanaSection({ locale }: LaParteHumanaSectionPro
       whileInView="visible"
       viewport={{ once: true, amount: 0.2 }}
     >
-      <div className="mx-auto max-w-[1220px]">
+      <div className="mx-auto max-w-[1156px]">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[1fr_1.2fr] md:gap-20">
 
           <div className="flex flex-col justify-between gap-8">

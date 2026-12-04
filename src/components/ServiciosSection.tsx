@@ -1,38 +1,21 @@
-﻿"use client";
-
-import TransitionLink from "@/components/TransitionLink";
+﻿import TransitionLink from "@/components/TransitionLink";
 import { Globe, ShoppingCart, LayoutDashboard } from "lucide-react";
-import { motion } from "framer-motion";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
-
-const sectionVariants = {
-  hidden: { opacity: 0, y: 64 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
-};
-
-const listVariants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.13, delayChildren: 0.3 } },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.68, ease: EASE } },
-};
+import { revealDelay } from "@/lib/reveal";
 
 const SERVICIOS = [
   {
     icon: Globe,
     titulo: "Landing Page",
     desc: "Tu presencia online que realmente convierte.",
+    href: "/servicios/landing-page",
     color: "#F37AA6",
     bg: "rgba(243,122,166,0.08)",
   },
   {
     icon: ShoppingCart,
     titulo: "E-commerce",
-    desc: "Tienda propia. Sin comisiones de terceros.",
+    desc: "Tienda propia. Sin comisiones de plataforma.",
+    href: "/servicios/ecommerce",
     color: "#8b4fb8",
     bg: "rgba(224,166,216,0.15)",
   },
@@ -40,6 +23,7 @@ const SERVICIOS = [
     icon: LayoutDashboard,
     titulo: "Sistema de Gestión",
     desc: "Software a medida para problemas reales.",
+    href: "/servicios/sistemas-apps",
     color: "#3a7cc4",
     bg: "rgba(202,222,249,0.3)",
   },
@@ -47,17 +31,14 @@ const SERVICIOS = [
 
 export default function ServiciosSection() {
   return (
-    <motion.section
+    <section
       id="servicios"
+      data-reveal-group
       className="px-6 py-20 md:px-8 md:py-28"
-      variants={sectionVariants}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.18 }}
     >
-      <div className="mx-auto max-w-[1220px]">
+      <div className="mx-auto max-w-[1156px]">
 
-        <div className="mb-14">
+        <div className="reveal-item mb-14">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#974c67]">
             Servicios
           </p>
@@ -74,32 +55,44 @@ export default function ServiciosSection() {
           </TransitionLink>
         </div>
 
-        <motion.div className="grid gap-5 md:grid-cols-3" variants={listVariants}>
-          {SERVICIOS.map((s) => {
+        <div className="grid gap-5 md:grid-cols-3">
+          {SERVICIOS.map((s, i) => {
             const Icon = s.icon;
             return (
-              <motion.div
+              <div
                 key={s.titulo}
-                className="rounded-[1.5rem] p-7"
-                style={{ background: s.bg, border: "1px solid rgba(255,255,255,0.7)" }}
-                variants={itemVariants}
+                className="reveal-item group rounded-[1.5rem]"
+                style={{
+                  background: s.bg,
+                  border: "1px solid rgba(255,255,255,0.7)",
+                  ...revealDelay(140 + i * 130),
+                }}
               >
-                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl" style={{ background: "rgba(255,255,255,0.7)" }}>
-                  <Icon size={22} style={{ color: s.color }} />
-                </div>
-                <h3 className="text-[1.15rem] font-bold tracking-tight text-gray-900">
-                  {s.titulo}
-                </h3>
-                <p className="mt-2 text-[0.9rem] leading-relaxed text-gray-500">
-                  {s.desc}
-                </p>
-              </motion.div>
+                <TransitionLink
+                  href={s.href}
+                  className="flex h-full flex-col p-7 transition-shadow hover:shadow-[0_18px_60px_-30px_rgba(17,17,17,0.9)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F37AA6]/60 focus-visible:ring-offset-2"
+                  aria-label={`Ver ${s.titulo.toLowerCase()}`}
+                >
+                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl" style={{ background: "rgba(255,255,255,0.7)" }}>
+                    <Icon size={22} style={{ color: s.color }} />
+                  </div>
+                  <h3 className="text-[1.15rem] font-bold tracking-tight text-gray-900">
+                    {s.titulo}
+                  </h3>
+                  <p className="mt-2 text-[0.9rem] leading-relaxed text-gray-500">
+                    {s.desc}
+                  </p>
+                  <span className="mt-auto pt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#974c67]">
+                    Ver detalles
+                    <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">›</span>
+                  </span>
+                </TransitionLink>
+              </div>
             );
           })}
-        </motion.div>
+        </div>
 
       </div>
-    </motion.section>
+    </section>
   );
 }
-

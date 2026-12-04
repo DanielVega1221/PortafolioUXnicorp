@@ -1,7 +1,4 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { ReactNode, CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 interface Props {
   children: ReactNode;
@@ -10,17 +7,26 @@ interface Props {
   style?: CSSProperties;
 }
 
+/**
+ * Scroll reveal wrapper.
+ *
+ * It is a plain server component now: it only emits the `reveal` class, and the
+ * single `RevealEngine` in the shell observes it. No hooks, no state, no motion
+ * library in the bundle.
+ */
 export default function AnimateIn({ children, delay = 0, className, style }: Props) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 52 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.18 }}
-      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay }}
-      className={className}
-      style={{ width: "100%", ...style }}
+    <div
+      className={className ? `reveal ${className}` : "reveal"}
+      style={
+        {
+          width: "100%",
+          ...style,
+          "--reveal-delay": `${delay}s`,
+        } as CSSProperties
+      }
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

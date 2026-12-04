@@ -1,656 +1,650 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { QUESTIONS_EN } from "@/components/uxscore/questions-en";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
+import {
+  GOAL_OPTIONS_EN,
+  GOAL_HELPER_EN,
+  GOAL_LOOK_EN,
+  GOAL_PROMPT_EN,
+  QUESTIONS_EN,
+} from "@/components/uxscore/questions-en";
+import {
+  GOAL_OPTIONS_ES,
+  GOAL_HELPER_ES,
+  GOAL_LOOK_ES,
+  GOAL_PROMPT_ES,
+  QUESTIONS_ES,
+} from "@/components/uxscore/questions-es";
+import { buildDiagnosis, type Diagnosis } from "@/components/uxscore/diagnosis";
+import type { Answers, DimensionId, GoalId, Level } from "@/components/uxscore/types";
+import { GA_EVENTS, trackConversion, trackEvent } from "@/lib/analytics";
+import { scrollToContact, setContactPrefill } from "@/lib/contactPrefill";
 
-type QuestionOption = {
-  id: string;
-  label: string;
-  detail: string;
-  score: number;
-  areaLabel: string;
-  recommendation: string;
-  target: string;
-};
-
-type Question = {
-  id: string;
-  eyebrow: string;
-  prompt: string;
-  helper: string;
-  whyItMatters: string;
-  tip: string;
-  options: QuestionOption[];
-};
-
-type Answers = Record<string, string>;
-
-const QUESTIONS: Question[] = [
-  {
-    id: "speed",
-    eyebrow: "01 · Velocidad",
-    prompt: "¿Cuánto tarda en cargar tu web?",
-    helper: "Si no lo mediste, elegí la sensación más cercana que te transmite hoy.",
-    whyItMatters:
-      "La velocidad condiciona la atención antes incluso de que el usuario lea tu mensaje. Si el primer pantallazo tarda, la fricción ya empezó.",
-    tip: "Pensalo sobre todo en mobile y con datos, no solo en Wi‑Fi de escritorio.",
-    options: [
-      {
-        id: "under-2",
-        label: "Menos de 2 segundos",
-        detail: "Se percibe rápida y responde casi al instante.",
-        score: 95,
-        areaLabel: "Velocidad sólida",
-        recommendation: "Mantené controladas las imágenes, scripts y el peso del above the fold.",
-        target: "Objetivo actual cumplido",
-      },
-      {
-        id: "between-2-4",
-        label: "Entre 2 y 4 segundos",
-        detail: "Todavía usable, pero ya agrega fricción en mobile.",
-        score: 62,
-        areaLabel: "Velocidad con fricción",
-        recommendation: "Reducir peso visual, revisar imágenes y eliminar scripts innecesarios arriba del fold.",
-        target: "Bajar a menos de 2 segundos",
-      },
-      {
-        id: "over-4",
-        label: "Más de 4 segundos",
-        detail: "Probablemente estés perdiendo atención antes del mensaje principal.",
-        score: 24,
-        areaLabel: "Velocidad crítica",
-        recommendation: "Priorizar performance antes de sumar más diseño: optimización de assets, layout y carga inicial.",
-        target: "Recortar más del 50% del tiempo de carga",
-      },
-    ],
+const COPY = {
+  es: {
+    sectionLabel: "UX Score: diagnóstico de tu web",
+    howTitle: "Cómo funciona",
+    howIntro:
+      "5 pasos, unos 90 segundos. En cada uno te hacemos una pregunta concreta y te decimos qué mirar en tu web.",
+    howNote: "El diagnóstico sale de tus respuestas.",
+    stepOf: (step: number, total: number) => `Paso ${step} de ${total}`,
+    stepPhase: (step: number, total: number, phase: string) =>
+      `Paso ${step} de ${total} · ${phase}`,
+    restart: "Reiniciar",
+    back: "Volver",
+    next: "Continuar",
+    seeResult: "Ver diagnóstico",
+    pickHint: "Elegí una opción y tocá Continuar cuando quieras.",
+    goalPhase: "Contexto",
+    goalPhaseHint: "Para qué existe tu web",
+    lookLabel: "Qué mirar:",
+    resultEyebrow: "Tu diagnóstico",
+    mapTitle: "Dónde estás parado",
+    mapHint: "Cada punto sale de tu respuesta, no de una medición automática.",
+    actionsTitle: "Qué haría primero",
+    doneLabel: "Cómo se ve resuelto:",
+    measureLabel: "Qué medir",
+    calcNote:
+      "El puntaje pesa claridad 30, confianza 25, acción 25 y celular 20. El contexto no suma ni resta.",
+    scoreNote: "El número es un resumen: lo importante son las acciones que siguen.",
+    cta: "Quiero una revisión completa",
+    reviewAnswers: "Revisar respuestas",
+    startOver: "Empezar de nuevo",
+    scoreUnit: "de 100",
+    emailAria: "Tu email",
   },
-  {
-    id: "clarity",
-    eyebrow: "02 · Claridad",
-    prompt: "¿Tenés claro qué debe hacer el visitante?",
-    helper: "Buscamos una acción principal obvia, no varias opciones compitiendo entre sí.",
-    whyItMatters:
-      "Una web puede verse bien y aun así fallar si no guía. Cuando la acción principal no es evidente, la atención se dispersa y la conversión cae.",
-    tip: "Si tu visitante no entiende qué hacer en 5 segundos, hay una oportunidad clara de mejora.",
-    options: [
-      {
-        id: "very-clear",
-        label: "Sí, muy claro",
-        detail: "La acción principal está definida y visible.",
-        score: 92,
-        areaLabel: "Mensaje claro",
-        recommendation: "Refinar copy y jerarquía visual para sostener esa claridad en mobile y desktop.",
-        target: "Mantener un CTA dominante",
-      },
-      {
-        id: "somewhat-clear",
-        label: "Más o menos",
-        detail: "Hay intención, pero se diluye entre varias cosas al mismo tiempo.",
-        score: 56,
-        areaLabel: "Mensaje ambiguo",
-        recommendation: "Simplificar el headline, reducir distracciones y dejar una acción principal por pantalla.",
-        target: "Que el visitante entienda qué hacer en 5 segundos",
-      },
-      {
-        id: "not-clear",
-        label: "No, no del todo",
-        detail: "Hoy la web probablemente informa, pero no guía.",
-        score: 20,
-        areaLabel: "Mensaje débil",
-        recommendation: "Definir propuesta, CTA principal y orden de lectura antes de seguir diseñando más secciones.",
-        target: "Un mensaje central y una sola prioridad de acción",
-      },
-    ],
+  en: {
+    sectionLabel: "UX Score: website diagnosis",
+    howTitle: "How it works",
+    howIntro:
+      "5 steps, about 90 seconds. Each one asks a concrete question and tells you what to look at on your site.",
+    howNote: "The diagnosis comes from your answers.",
+    stepOf: (step: number, total: number) => `Step ${step} of ${total}`,
+    stepPhase: (step: number, total: number, phase: string) =>
+      `Step ${step} of ${total} · ${phase}`,
+    restart: "Restart",
+    back: "Back",
+    next: "Continue",
+    seeResult: "See diagnosis",
+    pickHint: "Pick an option and hit Continue when you're ready.",
+    goalPhase: "Context",
+    goalPhaseHint: "What your website is for",
+    lookLabel: "What to look at:",
+    resultEyebrow: "Your diagnosis",
+    mapTitle: "Where you stand",
+    mapHint: "Each point comes from your answer, not from an automated measurement.",
+    actionsTitle: "What I'd do first",
+    doneLabel: "What success looks like:",
+    measureLabel: "What to measure",
+    calcNote:
+      "The score weighs clarity 30, trust 25, action 25 and mobile 20. Context doesn't add or subtract.",
+    scoreNote: "The number is a summary: what matters is the actions that follow.",
+    cta: "I want a full review",
+    reviewAnswers: "Review answers",
+    startOver: "Start over",
+    scoreUnit: "out of 100",
+    emailAria: "Your email",
   },
-  {
-    id: "goal",
-    eyebrow: "03 · Objetivo",
-    prompt: "¿Tu web tiene un objetivo claro?",
-    helper: "No es lo mismo una web para captar leads que una para vender o informar.",
-    whyItMatters:
-      "Sin un objetivo principal claro, la estructura pierde dirección. El problema después no es solo de diseño: también es de decisiones.",
-    tip: "Elegir una prioridad ayuda a ordenar contenido, CTAs, métricas y recorrido del usuario.",
-    options: [
-      {
-        id: "leads",
-        label: "Generar leads",
-        detail: "Querés consultas, reuniones o contactos calificados.",
-        score: 90,
-        areaLabel: "Objetivo comercial definido",
-        recommendation: "Alinear formularios, CTAs y prueba social para aumentar intención de contacto.",
-        target: "Medir visitas → consultas",
-      },
-      {
-        id: "sales",
-        label: "Vender",
-        detail: "La web tiene que empujar a compra o reserva.",
-        score: 86,
-        areaLabel: "Objetivo transaccional definido",
-        recommendation: "Trabajar confianza, tiempos de carga y reducción de pasos antes del checkout o reserva.",
-        target: "Medir visitas → ventas",
-      },
-      {
-        id: "inform",
-        label: "Informar",
-        detail: "Querés educar o presentar, pero sin conversión primaria fuerte.",
-        score: 68,
-        areaLabel: "Objetivo informativo",
-        recommendation: "Definir una conversión secundaria útil: contacto, demo, descarga o consulta.",
-        target: "Agregar una acción secundaria medible",
-      },
-      {
-        id: "unclear-goal",
-        label: "No lo tengo claro",
-        detail: "Eso suele reflejarse enseguida en la estructura de la web.",
-        score: 22,
-        areaLabel: "Objetivo indefinido",
-        recommendation: "Definir primero para qué existe la web. Sin eso, diseño y desarrollo pierden dirección.",
-        target: "Elegir una meta principal antes de rediseñar",
-      },
-    ],
-  },
-];
+} as const;
 
-function findOption(questions: Question[], questionId: string, optionId: string | undefined) {
-  const question = questions.find((item) => item.id === questionId);
-  return question?.options.find((option) => option.id === optionId);
+type Phase = { key: string; phase: string; hint: string };
+
+function verdictClass(level: Level) {
+  if (level === "good") return "bg-emerald-100 text-emerald-700";
+  if (level === "mid") return "bg-amber-100 text-amber-800";
+  return "bg-rose-100 text-rose-700";
 }
 
-function getCompletionCount(questions: Question[], answers: Answers) {
-  return questions.filter((question) => answers[question.id]).length;
+function barClass(level: Level) {
+  if (level === "good") return "bg-emerald-500";
+  if (level === "mid") return "bg-amber-500";
+  return "bg-rose-500";
 }
 
-function getPartialScore(questions: Question[], answers: Answers) {
-  const selected = questions.map((question) => findOption(questions, question.id, answers[question.id])).filter(Boolean) as QuestionOption[];
-
-  if (!selected.length) {
-    return 0;
-  }
-
-  return Math.round(selected.reduce((sum, option) => sum + option.score, 0) / selected.length);
+function ringBackground(score: number) {
+  const safe = Math.max(0, Math.min(100, score));
+  return `conic-gradient(#F37AA6 0 ${safe * 3.6}deg, rgba(17, 24, 39, 0.08) ${safe * 3.6}deg 360deg)`;
 }
 
-function getResult(questions: Question[], answers: Answers, locale: 'es' | 'en' = 'es') {
-  const selected = questions.map((question) => findOption(questions, question.id, answers[question.id]));
-
-  if (selected.some((item) => !item)) {
-    return null;
-  }
-
-  const completed = selected as QuestionOption[];
-  const score = Math.round(completed.reduce((sum, option) => sum + option.score, 0) / completed.length);
-
-  const isEN = locale === 'en';
-
-  let status = isEN ? "Good starting point" : "Buen punto de partida";
-  let statusTone = "text-emerald-700";
-  let summary = isEN
-    ? "Your website has a healthy base, but there's still room to refine clarity, performance or focus to convert better."
-    : "Tu web tiene una base saludable, pero todavía puede afinar claridad, performance o foco para convertir mejor.";
-
-  if (score < 50) {
-    status = isEN ? "High improvement opportunity" : "Oportunidad de mejora alta";
-    statusTone = "text-rose-700";
-    summary = isEN
-      ? "Right now your website is probably informing more than guiding. First priority: organize message, speed and objective."
-      : "Hoy tu web probablemente está informando más de lo que guía. Primero conviene ordenar mensaje, velocidad y objetivo.";
-  } else if (score < 75) {
-    status = isEN ? "Significant friction" : "Hay fricción importante";
-    statusTone = "text-amber-700";
-    summary = isEN
-      ? "There's intent, but the flow still has clear friction points. A few well-prioritized changes can make a big difference."
-      : "Hay intención, pero el recorrido todavía tiene fricciones claras. Con pocos cambios bien priorizados se puede mejorar mucho.";
-  }
-
-  const priorities = [...completed]
-    .sort((left, right) => left.score - right.score)
-    .slice(0, 2)
-    .map((item) => ({
-      title: item.areaLabel,
-      recommendation: item.recommendation,
-      target: item.target,
-    }));
-
-  return {
-    score,
-    status,
-    statusTone,
-    summary,
-    priorities,
-  };
+function CheckIcon() {
+  return (
+    <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path
+        d="M2.5 6.2l2.2 2.2 4.8-4.8"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }
 
+function PhaseMap({
+  phases,
+  step,
+  className,
+}: {
+  phases: Phase[];
+  step: number;
+  className?: string;
+}) {
+  return (
+    <ol className={className}>
+      {phases.map((phase, index) => {
+        const done = step > index;
+        const current = step === index;
 
-function scoreRingBackground(score: number) {
-  const safeScore = Math.max(0, Math.min(100, score));
-  return `conic-gradient(#F37AA6 0 ${safeScore * 3.6}deg, rgba(17, 24, 39, 0.08) ${safeScore * 3.6}deg 360deg)`;
+        return (
+          <li
+            key={phase.key}
+            aria-current={current ? "step" : undefined}
+            className={`flex items-start gap-3 rounded-2xl px-3 py-2.5 transition-colors ${
+              current ? "bg-[#F37AA6]/10" : ""
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[0.68rem] font-bold ${
+                done
+                  ? "bg-emerald-500 text-white"
+                  : current
+                    ? "bg-[#F37AA6] text-gray-900"
+                    : "border border-black/15 text-gray-400"
+              }`}
+            >
+              {done ? <CheckIcon /> : index + 1}
+            </span>
+            <span className="min-w-0">
+              <span
+                className={`block text-sm font-semibold ${
+                  current ? "text-gray-900" : done ? "text-gray-700" : "text-gray-500"
+                }`}
+              >
+                {phase.phase}
+              </span>
+              <span className="mt-0.5 block text-xs leading-relaxed text-gray-500">
+                {phase.hint}
+              </span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
 
-export default function UXScoreSection({ locale = 'es' }: { locale?: 'es' | 'en' }) {
-  const isEN = locale === 'en';
-  const activeQuestions = isEN ? QUESTIONS_EN : QUESTIONS;
+export default function UXScoreSection({ locale = "es" }: { locale?: "es" | "en" }) {
+  const isEN = locale === "en";
+  const questions = isEN ? QUESTIONS_EN : QUESTIONS_ES;
+  const goalOptions = isEN ? GOAL_OPTIONS_EN : GOAL_OPTIONS_ES;
+  const goalPrompt = isEN ? GOAL_PROMPT_EN : GOAL_PROMPT_ES;
+  const goalHelper = isEN ? GOAL_HELPER_EN : GOAL_HELPER_ES;
+  const goalLook = isEN ? GOAL_LOOK_EN : GOAL_LOOK_ES;
+  const t = COPY[locale];
 
+  const totalSteps = questions.length + 1;
+
+  const [goal, setGoal] = useState<GoalId | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
-  const [copied, setCopied] = useState(false);
   const [step, setStep] = useState(0);
 
-  const completionCount = getCompletionCount(activeQuestions, answers);
-  const partialScore = getPartialScore(activeQuestions, answers);
-  const result = getResult(activeQuestions, answers, locale);
-  const isResultStep = step >= activeQuestions.length;
-  const currentQuestion = !isResultStep ? activeQuestions[step] : null;
-  const currentAnswer = currentQuestion ? findOption(activeQuestions, currentQuestion.id, answers[currentQuestion.id]) : null;
-  const canAdvance = isResultStep || Boolean(currentQuestion && answers[currentQuestion.id]);
-  const progressValue = isResultStep
-    ? 100
-    : Math.max((completionCount / activeQuestions.length) * 100, (step / activeQuestions.length) * 100);
+  const startedRef = useRef(false);
+  const completedRef = useRef(false);
 
-  const partialRingBg = useMemo(() => scoreRingBackground(partialScore), [partialScore]);
-  const resultRingBg = useMemo(() => scoreRingBackground(result?.score ?? 0), [result?.score]);
+  const result = useMemo(
+    () => buildDiagnosis({ answers, goal, questions, locale }),
+    [answers, goal, questions, locale],
+  );
 
-  const handleSelect = (questionId: string, optionId: string) => {
-    setCopied(false);
+  const phases: Phase[] = useMemo(
+    () => [
+      { key: "goal", phase: t.goalPhase, hint: t.goalPhaseHint },
+      ...questions.map((question) => ({
+        key: question.id,
+        phase: question.phase,
+        hint: question.phaseHint,
+      })),
+    ],
+    [questions, t.goalPhase, t.goalPhaseHint],
+  );
+
+  const isResultStep = step >= totalSteps;
+  const currentQuestion = step > 0 && step <= questions.length ? questions[step - 1] : null;
+  const currentValue = currentQuestion ? answers[currentQuestion.id] : goal ?? undefined;
+  const canAdvance = isResultStep || Boolean(currentValue);
+  const progressValue = isResultStep ? 100 : Math.round((step / totalSteps) * 100);
+  const currentPhase = phases[step]?.phase ?? phases[0].phase;
+
+  const goalLabel = goal ? goalOptions.find((option) => option.id === goal)?.label ?? "" : "";
+
+  useEffect(() => {
+    if (isResultStep && result && !completedRef.current) {
+      completedRef.current = true;
+      trackEvent(GA_EVENTS.uxScoreComplete, {
+        locale,
+        score: result.score,
+        weakest: result.weakest,
+      });
+    }
+  }, [isResultStep, result, locale]);
+
+  const startOnce = () => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    trackEvent(GA_EVENTS.uxScoreStart, { locale });
+  };
+
+  const selectGoal = (id: GoalId) => {
+    startOnce();
+    setGoal(id);
+  };
+
+  const selectAnswer = (questionId: DimensionId, optionId: string) => {
+    startOnce();
     setAnswers((current) => ({ ...current, [questionId]: optionId }));
   };
 
-  const handleBack = () => {
-    setCopied(false);
-    setStep((current) => {
-      if (current === 0) {
-        return 0;
-      }
-
-      if (current > QUESTIONS.length - 1) {
-        return QUESTIONS.length - 1;
-      }
-
-      return current - 1;
-    });
+  const handleNext = () => {
+    if (!canAdvance) return;
+    setStep((current) => Math.min(current + 1, totalSteps));
   };
 
-  const handleNext = () => {
-    if (!canAdvance) {
-      return;
-    }
-
-    setCopied(false);
-    setStep((current) => (current >= activeQuestions.length - 1 ? activeQuestions.length : current + 1));
+  const handleBack = () => {
+    setStep((current) => Math.max(0, current - 1));
   };
 
   const handleReset = () => {
-    setCopied(false);
+    setGoal(null);
     setAnswers({});
     setStep(0);
+    completedRef.current = false;
+    startedRef.current = false;
   };
 
-  const handleCopy = async () => {
-    if (!result || typeof navigator === "undefined" || !navigator.clipboard) {
-      return;
-    }
+  const buildResultText = () => {
+    if (!result) return "";
 
-    const text = [
-      `UX Score: ${result.score}/100`,
-      `${isEN ? 'Status' : 'Estado'}: ${result.status}`,
-      `${isEN ? 'Summary' : 'Resumen'}: ${result.summary}`,
-      ...result.priorities.map(
-        (item, index) => `${index + 1}. ${item.title}: ${item.recommendation} (${item.target})`,
+    const lines = [
+      `${isEN ? "UX Score (indicative)" : "UX Score (orientativo)"}: ${result.score}/100 — ${result.status}`,
+      ...(goalLabel ? [`${isEN ? "Goal" : "Objetivo"}: ${goalLabel}`] : []),
+      "",
+      `${isEN ? "Diagnosis" : "Diagnóstico"}: ${result.headline}`,
+      result.reading,
+      "",
+      ...result.dimensions.map((dimension) => `• ${dimension.label}: ${dimension.verdict}`),
+      "",
+      `${isEN ? "What I'd do first" : "Qué haría primero"}:`,
+      ...result.actions.map(
+        (action, index) => `${index + 1}. ${action.title} — ${action.why} (${action.done})`,
       ),
-    ].join("\n");
+      "",
+      `${isEN ? "What to measure" : "Qué medir"}: ${result.measure}`,
+    ];
 
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
+    return lines.join("\n");
   };
+
+  const handleFullAnalysis = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!result) return;
+
+    trackConversion(GA_EVENTS.uxScoreLead, { locale, score: result.score });
+
+    setContactPrefill({
+      tipo: "Auditoría UX / Revisión completa",
+      mensaje: buildResultText(),
+    });
+
+    if (scrollToContact()) {
+      event.preventDefault();
+    }
+  };
+
+  const options = currentQuestion ? currentQuestion.options : goalOptions;
+  const selectedOptionId = currentQuestion ? answers[currentQuestion.id] : goal ?? undefined;
+  const optionName = currentQuestion ? currentQuestion.id : "goal";
+  const lookText = currentQuestion ? currentQuestion.look : goalLook;
 
   return (
-    <section id="ux-score" className="relative px-6 pb-24 pt-12 md:px-8 md:pb-28 md:pt-16">
-      <div className="relative z-10 mx-auto max-w-[1220px]">
-        <div className="max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#974c67]">UX Score</p>
-          <h2 className="mt-4 text-[2.25rem] font-extrabold leading-[0.98] tracking-[-0.05em] text-gray-900 md:text-[3.4rem]">
-            {isEN ? "Phase-by-phase diagnosis." : "Diagnóstico por fases."}
-            <br />
-            {isEN ? "Clearer, more useful." : "Más claro, más útil."}
-          </h2>
-          <p className="mt-5 max-w-xl text-[1.02rem] leading-relaxed text-gray-500 md:text-[1.08rem]">
-            {isEN
-              ? "One question at a time, with context and actionable insights. The goal is to help you detect the main friction without filling the screen with inputs all at once."
-              : "Una pregunta por vez, con contexto y lectura accionable. La idea es ayudarte a detectar la fricción principal sin llenar la pantalla de inputs al mismo tiempo."}
+    <section id="ux-score" aria-label={t.sectionLabel} className="relative">
+      <div className="mx-auto max-w-[1220px] px-6 py-12 md:px-8 md:py-16">
+        <div className="grid gap-6 rounded-[32px] border border-black/8 bg-white p-5 shadow-[0_24px_70px_-40px_rgba(17,24,39,0.35)] md:p-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-12">
+        <aside className="hidden lg:block">
+          <p className="text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-[#974c67]">
+            UX Score
           </p>
-        </div>
+          <h2 className="mt-2 text-[1.6rem] font-extrabold leading-tight tracking-[-0.03em] text-gray-900">
+            {t.howTitle}
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-gray-600">{t.howIntro}</p>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]">
-          <div className="rounded-[32px] border border-white/70 bg-white p-5 shadow-[0_24px_80px_rgba(15,23,42,0.08)] md:p-7">
-            <div className="mb-6 border-b border-black/6 pb-5">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <h3 className="text-xl font-bold tracking-[-0.03em] text-gray-900">
-                    {isResultStep
-                      ? (isEN ? "Diagnosis summary" : "Resumen del diagnóstico")
-                      : (isEN ? `Phase ${step + 1} of ${activeQuestions.length}` : `Fase ${step + 1} de ${activeQuestions.length}`)}
-                  </h3>
-                  <p className="mt-1 text-sm text-gray-500">
-                    {isResultStep
-                      ? (isEN ? "You already have an initial reading. From here you can review answers or copy the result." : "Ya tenés una lectura inicial. Desde acá podés revisar respuestas o copiar el resultado.")
-                      : (isEN ? "Answer one thing at a time. You can go back and change any answer." : "Respondé una sola cosa a la vez. Vas a poder volver y cambiar cualquier respuesta.")}
+          <PhaseMap phases={phases} step={step} className="mt-6 space-y-1" />
+
+          <p className="mt-6 border-t border-black/8 pt-4 text-xs leading-relaxed text-gray-500">
+            {t.howNote}
+          </p>
+        </aside>
+
+        <details className="group rounded-2xl border border-black/8 bg-[#faf7fc] px-4 py-3 lg:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-gray-900 [&::-webkit-details-marker]:hidden">
+            <span className="flex flex-wrap items-baseline gap-x-2">
+              <span>{t.howTitle}</span>
+              {!isResultStep ? (
+                <span className="text-xs font-normal text-gray-500">
+                  · {t.stepOf(step + 1, totalSteps)}
+                </span>
+              ) : null}
+            </span>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 14 14"
+              fill="none"
+              aria-hidden="true"
+              className="shrink-0 text-gray-500 transition-transform group-open:rotate-180"
+            >
+              <path
+                d="M3 5.5l4 4 4-4"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </summary>
+          <p className="mt-2 text-xs leading-relaxed text-gray-500">{t.howIntro}</p>
+          <PhaseMap phases={phases} step={step} className="mt-3 space-y-0.5" />
+        </details>
+
+        <div className="min-w-0">
+            {!isResultStep ? (
+              <>
+                <div className="flex items-center justify-between gap-4">
+                  <p className="text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-[#974c67]">
+                    {t.stepPhase(step + 1, totalSteps, currentPhase)}
                   </p>
+                  {step > 0 || goal ? (
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="text-[0.72rem] font-semibold text-gray-500 underline-offset-4 transition-colors hover:text-gray-900 hover:underline"
+                    >
+                      {t.restart}
+                    </button>
+                  ) : null}
                 </div>
-                <div className="rounded-full border border-[#F37AA6]/20 bg-[#F37AA6]/10 px-4 py-2 text-sm font-semibold text-[#974c67]">
-                  {completionCount}/{activeQuestions.length} {isEN ? "answered" : "completadas"}
-                </div>
-              </div>
 
-              <div className="mt-5" aria-label="Progreso del UX Score">
-                <div className="flex items-center justify-between gap-3 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-gray-500">
-                  <span>{isEN ? "Overall progress" : "Progreso general"}</span>
-                  <span>{Math.round(progressValue)}%</span>
-                </div>
-
-                <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-black/6">
+                <div
+                  className="mt-3 h-1.5 overflow-hidden rounded-full bg-black/6"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={progressValue}
+                  aria-valuetext={`${progressValue}%`}
+                >
                   <div
                     className="h-full rounded-full bg-[linear-gradient(90deg,#F37AA6_0%,#E0A6D8_55%,#CADEF9_100%)] transition-all duration-300"
                     style={{ width: `${progressValue}%` }}
                   />
                 </div>
 
-                <div className="mt-4 grid gap-3 md:grid-cols-3">
-                  {activeQuestions.map((question, index) => {
-                    const answered = Boolean(answers[question.id]);
-                    const active = !isResultStep && index === step;
-                    const stateLabel = answered
-                      ? (isEN ? "Completed" : "Completada")
-                      : active
-                        ? (isEN ? "Current" : "Actual")
-                        : (isEN ? "Pending" : "Pendiente");
-
-                    return (
-                      <div
-                        key={question.id}
-                        className={`rounded-[18px] border px-3 py-3 transition-colors ${
-                          answered
-                            ? "border-emerald-200 bg-emerald-50/70"
-                            : active
-                              ? "border-[#F37AA6]/30 bg-[#F37AA6]/8"
-                              : "border-black/6 bg-white/70"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-gray-500">
-                            {String(index + 1).padStart(2, "0")}
-                          </span>
-                          <span
-                            className={`rounded-full px-2 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.12em] ${
-                              answered
-                                ? "bg-emerald-100 text-emerald-700"
-                                : active
-                                  ? "bg-[#F37AA6]/12 text-[#974c67]"
-                                  : "bg-black/5 text-gray-600"
-                            }`}
-                          >
-                            {stateLabel}
-                          </span>
-                        </div>
-                        <p className="mt-2 text-sm font-semibold text-gray-900">
-                          {question.eyebrow.replace(/\d+ · /, "")}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {!isResultStep && currentQuestion ? (
-              <div>
-                <fieldset className="border-0">
-                  <legend className="w-full">
-                    <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-gray-500">{currentQuestion.eyebrow}</p>
-                    <h4 className="mt-2 text-[1.6rem] font-bold leading-tight tracking-[-0.04em] text-gray-900 md:text-[1.85rem]">
-                      {currentQuestion.prompt}
-                    </h4>
-                    <p className="mt-3 max-w-2xl text-sm leading-relaxed text-gray-500">{currentQuestion.helper}</p>
+                <fieldset className="mt-7 border-0">
+                  <legend className="w-full min-w-0 max-w-full">
+                    <h3 className="break-words text-[1.5rem] font-bold leading-tight tracking-[-0.03em] text-gray-900 md:text-[1.85rem]">
+                      {currentQuestion ? currentQuestion.prompt : goalPrompt}
+                    </h3>
+                    <span className="mt-2 block max-w-2xl text-sm leading-relaxed text-gray-500">
+                      {currentQuestion ? currentQuestion.helper : goalHelper}
+                    </span>
+                    <span className="mt-3 block max-w-2xl rounded-2xl border border-[#974c67]/15 bg-[#fdf6fa] px-4 py-3 text-sm leading-relaxed text-gray-700">
+                      <span className="font-semibold text-gray-900">{t.lookLabel}</span> {lookText}
+                    </span>
                   </legend>
 
-                  <div className="mt-6 grid gap-3">
-                    {currentQuestion.options.map((option) => {
-                      const optionId = `${currentQuestion.id}-${option.id}`;
-                      const selected = answers[currentQuestion.id] === option.id;
+                  <div className="mt-5 grid gap-2.5">
+                    {options.map((option) => {
+                      const isSelected = selectedOptionId === option.id;
 
                       return (
-                        <label
-                          key={option.id}
-                          htmlFor={optionId}
-                          className={`block cursor-pointer rounded-[22px] border px-4 py-4 transition-all ${
-                            selected
-                              ? "border-[#F37AA6]/40 bg-[#F37AA6]/10 shadow-[0_10px_30px_rgba(243,122,166,0.12)]"
-                              : "border-black/8 bg-white hover:border-[#E0A6D8]/50 hover:bg-[#faf6fb]"
-                          }`}
-                        >
-                          <div className="flex items-start gap-3">
-                            <input
-                              id={optionId}
-                              type="radio"
-                              name={currentQuestion.id}
-                              value={option.id}
-                              checked={selected}
-                              onChange={() => handleSelect(currentQuestion.id, option.id)}
-                              className="mt-1 h-4 w-4 accent-[#F37AA6]"
-                            />
-                            <div>
-                              <p className="font-semibold text-gray-900">{option.label}</p>
-                              <p className="mt-1 text-sm leading-relaxed text-gray-500">{option.detail}</p>
-                            </div>
-                          </div>
+                        <label key={option.id} className="block cursor-pointer">
+                          <input
+                            type="radio"
+                            name={optionName}
+                            value={option.id}
+                            checked={isSelected}
+                            onChange={() => {
+                              if (currentQuestion) {
+                                selectAnswer(currentQuestion.id, option.id);
+                              } else {
+                                selectGoal(option.id as GoalId);
+                              }
+                            }}
+                            className="peer sr-only"
+                          />
+                          <span className="flex items-start justify-between gap-4 rounded-[20px] border border-black/8 bg-white px-4 py-4 transition-colors hover:border-[#E0A6D8]/70 hover:bg-[#faf6fb] peer-checked:border-[#F37AA6]/50 peer-checked:bg-[#F37AA6]/10 peer-focus-visible:ring-2 peer-focus-visible:ring-[#F37AA6] peer-focus-visible:ring-offset-2">
+                            <span className="min-w-0">
+                              <span className="block text-[0.97rem] font-semibold leading-snug text-gray-900">
+                                {option.label}
+                              </span>
+                              <span className="mt-1 block text-sm leading-relaxed text-gray-500">
+                                {option.detail}
+                              </span>
+                            </span>
+                            <span
+                              aria-hidden="true"
+                              className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border transition-colors ${
+                                isSelected ? "border-[#F37AA6] bg-[#F37AA6]" : "border-black/15"
+                              }`}
+                            >
+                              {isSelected ? (
+                                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                                  <path
+                                    d="M2.5 6.2l2.2 2.2 4.8-4.8"
+                                    stroke="#ffffff"
+                                    strokeWidth="1.8"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
+                                </svg>
+                              ) : null}
+                            </span>
+                          </span>
                         </label>
                       );
                     })}
                   </div>
                 </fieldset>
 
-                <div className="mt-6 rounded-[26px] border border-black/6 bg-[linear-gradient(180deg,rgba(255,255,255,0.92),rgba(250,247,252,0.92))] p-5">
-                  <h5 className="text-sm font-semibold uppercase tracking-[0.18em] text-gray-500">{isEN ? "Why this question matters" : "Qué estamos mirando acá"}</h5>
-                  <p className="mt-3 text-sm leading-relaxed text-gray-600">{currentQuestion.whyItMatters}</p>
-                  <p className="mt-3 text-sm font-medium leading-relaxed text-[#974c67]">{currentQuestion.tip}</p>
+                <p className="mt-3 text-xs leading-relaxed text-gray-500">{t.pickHint}</p>
 
-                  {currentAnswer ? (
-                    <div className="mt-4 rounded-[20px] border border-[#F37AA6]/18 bg-white p-4">
-                      <p className="text-sm font-semibold text-gray-900">{isEN ? "Your current answer:" : "Tu respuesta actual:"} {currentAnswer.areaLabel}</p>
-                      <p className="mt-2 text-sm leading-relaxed text-gray-600">{currentAnswer.recommendation}</p>
-                    </div>
-                  ) : null}
-                </div>
-
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <button
                     type="button"
                     onClick={handleBack}
                     disabled={step === 0}
                     className="rounded-full border border-black/10 px-5 py-3 text-sm font-semibold text-gray-700 transition-colors hover:border-black/20 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    {isEN ? "Back" : "Volver"}
+                    {t.back}
                   </button>
 
                   <button
                     type="button"
                     onClick={handleNext}
                     disabled={!canAdvance}
-                    className="rounded-full bg-[#F37AA6] px-5 py-3 text-sm font-semibold text-gray-900 shadow-md transition-colors hover:bg-[#e0658f] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="rounded-full bg-[#F37AA6] px-6 py-3 text-sm font-semibold text-gray-900 shadow-md transition-colors hover:bg-[#e0658f] disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    {step === activeQuestions.length - 1 ? (isEN ? "See result" : "Ver resultado") : (isEN ? "Next phase" : "Siguiente fase")}
+                    {step === totalSteps - 1 ? t.seeResult : t.next}
                   </button>
                 </div>
-              </div>
-            ) : (
-              <div className="grid gap-4">
-                {activeQuestions.map((question) => {
-                  const selected = findOption(activeQuestions, question.id, answers[question.id]);
-
-                  return (
-                    <article key={question.id} className="rounded-[24px] border border-black/6 bg-white/85 p-5">
-                      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-gray-500">{question.eyebrow}</p>
-                      <h4 className="mt-2 text-lg font-bold tracking-[-0.03em] text-gray-900">{question.prompt}</h4>
-                      <p className="mt-3 text-sm leading-relaxed text-gray-600">{selected?.label ?? (isEN ? "Without answer" : "Sin responder")}</p>
-                      {selected ? <p className="mt-2 text-sm leading-relaxed text-gray-500">{selected.detail}</p> : null}
-                    </article>
-                  );
-                })}
-
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={handleBack}
-                    className="rounded-full border border-black/10 px-5 py-3 text-sm font-semibold text-gray-700 transition-colors hover:border-black/20 hover:text-gray-900"
-                  >
-                    {isEN ? "Edit answers" : "Editar respuestas"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="rounded-full border border-black/10 px-5 py-3 text-sm font-semibold text-gray-700 transition-colors hover:border-black/20 hover:text-gray-900"
-                  >
-                    {isEN ? "Start over" : "Empezar de nuevo"}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <aside
-            aria-live="polite"
-            className="rounded-[32px] border border-white/70 bg-[linear-gradient(180deg,#ffffff,#faf7fc)] p-5 shadow-[0_24px_80px_rgba(15,23,42,0.08)] md:p-7"
-          >
-            <div className="flex items-center justify-between gap-4 border-b border-black/6 pb-5">
-              <div>
-                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-gray-500">
-                  {isResultStep ? (isEN ? "Result" : "Resultado") : (isEN ? "Current progress" : "Lectura guiada")}
-                </p>
-                <h3 className="mt-2 text-xl font-bold tracking-[-0.03em] text-gray-900">
-                  {isResultStep ? (isEN ? "Your quick diagnosis" : "Tu diagnóstico rápido") : (isEN ? "What this phase means" : "Qué significa esta fase")}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="rounded-full border border-black/10 px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:border-black/20 hover:text-gray-900"
-              >
-                {isEN ? "Restart" : "Reiniciar"}
-              </button>
-            </div>
-
-            {!isResultStep ? (
-              <div className="mt-6 grid gap-5">
-                <div className="flex items-center gap-5 rounded-[28px] border border-black/6 bg-white/80 p-5">
-                  <div
-                    className="grid h-[110px] w-[110px] place-items-center rounded-full"
-                    style={{ background: partialRingBg }}
-                  >
-                    <div className="grid h-[84px] w-[84px] place-items-center rounded-full bg-white text-center shadow-inner">
-                      <div>
-                        <div className="text-[1.65rem] font-extrabold leading-none text-gray-900">{completionCount}</div>
-                        <div className="mt-1 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-gray-500">de 3</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#974c67]">{isEN ? "Current progress" : "Progreso actual"}</p>
-                    <p className="mt-3 text-sm leading-relaxed text-gray-600">
-                      {completionCount === 0
-                        ? (isEN ? "No reading yet. Start with the first phase and we'll build the diagnosis together." : "Todavía no hay lectura. Empezá por la primera fase y vamos construyendo el diagnóstico juntos.")
-                        : (isEN ? `We already have a partial signal of ${partialScore}/100 with ${completionCount} answer${completionCount === 1 ? "" : "s"}.` : `Ya tenemos una señal parcial de ${partialScore}/100 con ${completionCount} respuesta${completionCount === 1 ? "" : "s"}.`)}
-                    </p>
-                  </div>
-                </div>
-
-                {currentQuestion ? (
-                  <div className="rounded-[28px] border border-black/6 bg-white/72 p-5">
-                    <h4 className="text-sm font-semibold uppercase tracking-[0.18em] text-gray-500">{isEN ? "Why this question matters" : "Por qué esta pregunta importa"}</h4>
-                    <p className="mt-4 text-sm leading-relaxed text-gray-600">{currentQuestion.whyItMatters}</p>
-                    <p className="mt-4 rounded-[18px] border border-[#F37AA6]/16 bg-[#F37AA6]/8 px-4 py-3 text-sm leading-relaxed text-gray-700">
-                      {currentQuestion.tip}
-                    </p>
-                  </div>
-                ) : null}
-
-                <div className="rounded-[28px] border border-black/6 bg-white/72 p-5">
-                  <h4 className="text-sm font-semibold uppercase tracking-[0.18em] text-gray-500">{isEN ? "What's being evaluated overall" : "Qué se evalúa en total"}</h4>
-                  <div className="mt-4 grid gap-3">
-                    {activeQuestions.map((question) => {
-                      const answered = Boolean(answers[question.id]);
-                      const active = currentQuestion?.id === question.id;
-
-                      return (
-                        <div
-                          key={question.id}
-                          className={`rounded-[18px] border px-4 py-3 ${
-                            active
-                              ? "border-[#F37AA6]/30 bg-[#F37AA6]/8"
-                              : answered
-                                ? "border-emerald-200 bg-emerald-50/70"
-                                : "border-black/6 bg-white"
-                          }`}
-                        >
-                          <p className="text-sm font-semibold text-gray-900">{question.eyebrow.replace(/\d+ · /, "")}</p>
-                          <p className="mt-1 text-sm leading-relaxed text-gray-500">{question.prompt}</p>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
+              </>
             ) : result ? (
-              <div className="mt-6">
-                <div className="flex items-center gap-5 rounded-[28px] border border-black/6 bg-white/80 p-5">
-                  <div
-                    className="grid h-[110px] w-[110px] place-items-center rounded-full"
-                    style={{ background: resultRingBg }}
-                  >
-                    <div className="grid h-[84px] w-[84px] place-items-center rounded-full bg-white text-center shadow-inner">
-                      <div>
-                        <div className="text-[1.65rem] font-extrabold leading-none text-gray-900">{result.score}</div>
-                        <div className="mt-1 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-gray-500">score</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <p className={`text-sm font-semibold uppercase tracking-[0.18em] ${result.statusTone}`}>{result.status}</p>
-                    <p className="mt-3 text-sm leading-relaxed text-gray-600">{result.summary}</p>
-                  </div>
-                </div>
-
-                <div className="mt-5 rounded-[28px] border border-black/6 bg-white/72 p-5">
-                  <h4 className="text-sm font-semibold uppercase tracking-[0.18em] text-gray-500">{isEN ? "Suggested priorities" : "Prioridades sugeridas"}</h4>
-                  <div className="mt-4 grid gap-3">
-                    {result.priorities.map((item) => (
-                      <div key={item.title} className="rounded-[20px] border border-black/6 bg-white p-4">
-                        <p className="font-semibold text-gray-900">{item.title}</p>
-                        <p className="mt-2 text-sm leading-relaxed text-gray-600">{item.recommendation}</p>
-                        <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#974c67]">{item.target}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mt-5 flex flex-wrap gap-3">
-                  <button
-                    type="button"
-                    onClick={handleCopy}
-                    className="rounded-full bg-[#F37AA6] px-5 py-3 text-sm font-semibold text-gray-900 shadow-md transition-all hover:bg-[#e0658f]"
-                  >
-                    {copied ? (isEN ? "Diagnosis copied" : "Diagnóstico copiado") : (isEN ? "Copy diagnosis" : "Copiar diagnóstico")}
-                  </button>
-                  <a
-                    href="#contacto"
-                    className="rounded-full border border-black/10 px-5 py-3 text-sm font-semibold text-gray-700 transition-colors hover:border-black/20 hover:text-gray-900"
-                  >
-                    {isEN ? "I want a full analysis" : "Quiero análisis completo"}
-                  </a>
-                </div>
-              </div>
+              <ResultView
+                result={result}
+                locale={locale}
+                onFullAnalysis={handleFullAnalysis}
+                onReviewAnswers={() => {
+                  setStep(0);
+                }}
+                onReset={handleReset}
+              />
             ) : null}
-          </aside>
+          </div>
         </div>
       </div>
     </section>
+  );
+}
+
+function ResultView({
+  result,
+  locale,
+  onFullAnalysis,
+  onReviewAnswers,
+  onReset,
+}: {
+  result: Diagnosis;
+  locale: "es" | "en";
+  onFullAnalysis: (event: MouseEvent<HTMLAnchorElement>) => void;
+  onReviewAnswers: () => void;
+  onReset: () => void;
+}) {
+  const t = COPY[locale];
+
+  return (
+    <div>
+      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-[#974c67]">
+        {t.resultEyebrow}
+      </p>
+
+      <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-start">
+        <div
+          className="grid h-[88px] w-[88px] shrink-0 place-items-center rounded-full"
+          style={{ background: ringBackground(result.score) }}
+        >
+          <div className="grid h-[68px] w-[68px] place-items-center rounded-full bg-white text-center shadow-inner">
+            <div>
+              <div className="text-[1.45rem] font-extrabold leading-none text-gray-900">
+                {result.score}
+              </div>
+              <div className="mt-1 text-[0.58rem] font-semibold uppercase tracking-[0.12em] text-gray-500">
+                {t.scoreUnit}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="min-w-0">
+          <p className={`text-[0.72rem] font-semibold uppercase tracking-[0.18em] ${result.statusTone}`}>
+            {result.status}
+          </p>
+          <h2 className="mt-2 text-[1.5rem] font-extrabold leading-tight tracking-[-0.03em] text-gray-900 md:text-[1.8rem]">
+            {result.headline}
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-600">{result.reading}</p>
+          <p className="mt-3 text-xs leading-relaxed text-gray-500">{t.scoreNote}</p>
+        </div>
+      </div>
+
+      <div className="mt-8 grid gap-8 min-[1180px]:grid-cols-2 min-[1180px]:gap-10">
+        <div>
+          <h3 className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-gray-500">
+            {t.mapTitle}
+          </h3>
+          <p className="mt-1 text-xs leading-relaxed text-gray-500">{t.mapHint}</p>
+          <div className="mt-3 grid gap-2.5">
+            {result.dimensions.map((dimension) => (
+              <div
+                key={dimension.id}
+                className="rounded-2xl border border-black/6 bg-white px-4 py-3"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-semibold text-gray-900">{dimension.label}</p>
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.08em] ${verdictClass(dimension.level)}`}
+                  >
+                    {dimension.verdict}
+                  </span>
+                </div>
+                <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-black/6">
+                  <div
+                    className={`h-full rounded-full ${barClass(dimension.level)}`}
+                    style={{ width: `${dimension.score}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-gray-500">{t.calcNote}</p>
+
+          <div className="mt-5 rounded-2xl border border-[#F37AA6]/20 bg-[#F37AA6]/6 px-4 py-3">
+            <p className="text-sm leading-relaxed text-gray-700">
+              <span className="font-semibold text-gray-900">{t.measureLabel}: </span>
+              {result.measure}
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-gray-500">
+            {t.actionsTitle}
+          </h3>
+          <ol className="mt-3 grid gap-2.5">
+            {result.actions.map((action, index) => (
+              <li
+                key={action.title}
+                className="rounded-2xl border border-black/6 bg-[linear-gradient(180deg,#ffffff,#faf7fc)] px-4 py-4"
+              >
+                <div className="flex gap-3">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#F37AA6]/15 text-sm font-bold text-[#974c67]">
+                    {index + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-semibold leading-snug text-gray-900">{action.title}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-gray-600">{action.why}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-gray-500">
+                      <span className="font-semibold text-gray-700">{t.doneLabel}</span>{" "}
+                      {action.done}
+                    </p>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a
+              href="#contacto"
+              onClick={onFullAnalysis}
+              className="rounded-full bg-[#F37AA6] px-5 py-3 text-sm font-semibold text-gray-900 shadow-md transition-colors hover:bg-[#e0658f]"
+            >
+              {t.cta}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-6 flex flex-wrap gap-4 border-t border-black/8 pt-5 text-sm">
+        <button
+          type="button"
+          onClick={onReviewAnswers}
+          className="font-semibold text-[#974c67] underline-offset-4 hover:underline"
+        >
+          {t.reviewAnswers}
+        </button>
+        <button
+          type="button"
+          onClick={onReset}
+          className="text-gray-500 underline-offset-4 transition-colors hover:text-gray-900 hover:underline"
+        >
+          {t.startOver}
+        </button>
+      </div>
+    </div>
   );
 }

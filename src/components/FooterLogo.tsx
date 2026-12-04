@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { scrollToTop } from "@/lib/scroll";
 
 export function FooterLogo({ locale }: { locale: "es" | "en" }) {
   const pathname = usePathname();
@@ -37,7 +38,7 @@ export function FooterLogo({ locale }: { locale: "es" | "en" }) {
         isHomePage
           ? (e) => {
               e.preventDefault();
-              window.scrollTo({ top: 0, behavior: "smooth" });
+              scrollToTop();
             }
           : undefined
       }
@@ -46,9 +47,10 @@ export function FooterLogo({ locale }: { locale: "es" | "en" }) {
       <Image
         src="/brand/logo.png"
         alt="UXnicorp logo"
-        width={36}
-        height={36}
+        width={759}
+        height={840}
         sizes="36px"
+        style={{ width: 36, height: "auto" }}
       />
       <span
         className="text-2xl font-black tracking-[-0.04em] text-gray-900"

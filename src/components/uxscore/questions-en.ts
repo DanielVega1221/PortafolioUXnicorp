@@ -1,126 +1,168 @@
-import type { Question } from "./types";
+import type { GoalOption, Question } from "./types";
+
+export const GOAL_OPTIONS_EN: GoalOption[] = [
+  {
+    id: "contact",
+    label: "Get in touch",
+    detail:
+      "Questions, quotes or meetings. The goal is for the person to take the first step and write to you.",
+  },
+  {
+    id: "sell",
+    label: "Buy or book",
+    detail:
+      "The website should lead to a specific purchase or booking, without relying on someone writing to you first.",
+  },
+  {
+    id: "brand",
+    label: "Get to know my work",
+    detail:
+      "You want people to understand what you do and remember you, even if the sale comes later.",
+  },
+  {
+    id: "unclear",
+    label: "I'm not entirely sure",
+    detail:
+      "That's normal. If there's no answer yet, the diagnosis starts by helping you define what you want to happen.",
+  },
+];
+
+export const GOAL_PROMPT_EN = "What do you want someone who lands on your website to do?";
+export const GOAL_HELPER_EN =
+  "This doesn't add or subtract points. It helps us tailor the diagnosis to your case.";
+export const GOAL_LOOK_EN =
+  "Think of the last inquiry or sale that came through your website: what did that person do before writing to you?";
 
 export const QUESTIONS_EN: Question[] = [
   {
-    id: "speed",
-    eyebrow: "01 · Speed",
-    prompt: "How fast does your website load?",
-    helper: "If you haven't measured it, pick the feeling closest to your experience today.",
-    whyItMatters:
-      "Speed conditions attention even before the user reads your message. If the first screen takes too long, the friction has already started.",
-    tip: "Think about real mobile conditions—mobile data, not just desktop Wi-Fi.",
-    options: [
-      {
-        id: "under-2",
-        label: "Under 2 seconds",
-        detail: "Feels fast and responds almost instantly.",
-        score: 95,
-        areaLabel: "Solid speed",
-        recommendation: "Keep images, scripts and above-the-fold weight under control.",
-        target: "Current goal met",
-      },
-      {
-        id: "between-2-4",
-        label: "Between 2 and 4 seconds",
-        detail: "Still usable, but it already adds friction on mobile.",
-        score: 62,
-        areaLabel: "Speed with friction",
-        recommendation: "Reduce visual weight, review images and eliminate unnecessary above-the-fold scripts.",
-        target: "Get under 2 seconds",
-      },
-      {
-        id: "over-4",
-        label: "Over 4 seconds",
-        detail: "You're probably losing attention before the main message.",
-        score: 24,
-        areaLabel: "Critical speed",
-        recommendation: "Prioritize performance before adding more design: asset optimization, layout and initial load.",
-        target: "Cut more than 50% of load time",
-      },
-    ],
-  },
-  {
     id: "clarity",
-    eyebrow: "02 · Clarity",
-    prompt: "Is it clear what the visitor should do?",
-    helper: "We're looking for one obvious primary action — not multiple options competing with each other.",
-    whyItMatters:
-      "A website can look good and still fail if it doesn't guide. When the primary action isn't obvious, attention scatters and conversion drops.",
-    tip: "If your visitor doesn't understand what to do in 5 seconds, there's a clear improvement opportunity.",
+    label: "It's clear",
+    phase: "Clarity",
+    phaseHint: "What's clear on the first screen",
+    prompt: "Is it immediately clear what you do and who it's for?",
+    helper:
+      "Think of someone who has never seen you. If it takes them a while to place you, they leave. The first screen has to answer that without scrolling.",
+    look: "Look at your homepage title and subhead without scrolling. Is it clear what you do and who it's for?",
     options: [
       {
-        id: "very-clear",
-        label: "Yes, very clear",
-        detail: "The primary action is defined and visible.",
-        score: 92,
-        areaLabel: "Clear message",
-        recommendation: "Refine copy and visual hierarchy to sustain that clarity on both mobile and desktop.",
-        target: "Keep one dominant CTA",
+        id: "clear",
+        label: "It's clear right away",
+        detail:
+          "The first screen makes clear what you do, who it's for and what problem you solve. No scrolling or guessing needed.",
+        score: 100,
       },
       {
-        id: "somewhat-clear",
-        label: "Sort of",
-        detail: "There's intent, but it's diluted by too many things at once.",
-        score: 56,
-        areaLabel: "Ambiguous message",
-        recommendation: "Simplify the headline, reduce distractions and leave one primary action per screen.",
-        target: "Visitor understands what to do in 5 seconds",
+        id: "partial",
+        label: "It's clear, but it takes effort",
+        detail:
+          "The information is there, but you have to read a couple of paragraphs to place yourself. Some people leave before they get there.",
+        score: 55,
       },
       {
-        id: "not-clear",
-        label: "Not really",
-        detail: "Right now the website probably informs, but doesn't guide.",
-        score: 20,
-        areaLabel: "Weak message",
-        recommendation: "Define the proposition, primary CTA and reading order before designing more sections.",
-        target: "One central message and a single action priority",
+        id: "unclear",
+        label: "It's hard to understand",
+        detail:
+          "The headline is generic or talks about you, not the customer. A first-time visitor can't tell what you offer or whether it's for them.",
+        score: 15,
       },
     ],
   },
   {
-    id: "goal",
-    eyebrow: "03 · Goal",
-    prompt: "Does your website have a clear objective?",
-    helper: "Capturing leads is not the same as selling or informing.",
-    whyItMatters:
-      "Without a clear primary objective, the structure loses direction. The problem then isn't just design — it's about decisions.",
-    tip: "Choosing one priority helps organize content, CTAs, metrics and the user journey.",
+    id: "trust",
+    label: "It builds trust",
+    phase: "Trust",
+    phaseHint: "What proves you're reliable",
+    prompt: "Why would someone choose you over someone else?",
+    helper:
+      "Trust isn't claimed — it's shown. Case studies, names, results or reviews are worth more than saying you're trustworthy.",
+    look: "Look for cases, clients, results or reviews. Do they show up before the middle of the page?",
     options: [
       {
-        id: "leads",
-        label: "Generate leads",
-        detail: "You want inquiries, meetings or qualified contacts.",
-        score: 90,
-        areaLabel: "Defined commercial goal",
-        recommendation: "Align forms, CTAs and social proof to increase contact intent.",
-        target: "Measure visits → inquiries",
+        id: "proof",
+        label: "There's clear proof",
+        detail:
+          "Case studies, named clients, concrete results or real reviews. They're visible without searching and back up what you say.",
+        score: 100,
       },
       {
-        id: "sales",
-        label: "Sell",
-        detail: "The website has to push toward purchase or booking.",
-        score: 86,
-        areaLabel: "Defined transactional goal",
-        recommendation: "Work on trust, load times and reducing steps before checkout or booking.",
-        target: "Measure visits → sales",
+        id: "some",
+        label: "There's some, but it's hidden",
+        detail:
+          "Cases or testimonials exist, but they're at the bottom of the page or in a separate section. Almost nobody gets to see them.",
+        score: 55,
       },
       {
-        id: "inform",
-        label: "Inform",
-        detail: "You want to educate or present, but without a strong primary conversion.",
-        score: 68,
-        areaLabel: "Informational goal",
-        recommendation: "Define a useful secondary conversion: contact, demo, download or consultation.",
-        target: "Add one measurable secondary action",
+        id: "none",
+        label: "Almost nothing",
+        detail:
+          "Only lines like “we're reliable” or “we work with quality”. Without names or results, it's a promise nobody can verify.",
+        score: 15,
+      },
+    ],
+  },
+  {
+    id: "action",
+    label: "It's easy to move forward",
+    phase: "Action",
+    phaseHint: "How short the path is",
+    prompt: "How easy is it to find the main button and complete it?",
+    helper:
+      "The main button is the one that leads to what you want to happen: writing to you, buying, booking or seeing your work. Every extra click or doubt loses people who were already interested.",
+    look: "Go through your site as if you were a customer and count the clicks to that button. Can it be completed from a phone in under a minute?",
+    options: [
+      {
+        id: "easy",
+        label: "It's very easy to complete",
+        detail:
+          "The button is easy to find and the action takes a few clicks, phone included. No doubts, no long forms.",
+        score: 100,
       },
       {
-        id: "unclear-goal",
-        label: "I'm not sure",
-        detail: "That usually shows up immediately in the website structure.",
-        score: 22,
-        areaLabel: "Undefined goal",
-        recommendation: "Define first what the website exists for. Without that, design and development lose direction.",
-        target: "Choose one primary goal before redesigning",
+        id: "friction",
+        label: "It works, but there's friction",
+        detail:
+          "The button is there, but the path has extra steps: long forms, hard-to-see buttons or details asked twice.",
+        score: 55,
+      },
+      {
+        id: "hard",
+        label: "It's hard or unclear",
+        detail:
+          "The button can't be found, the form fails or you have to write an email by hand. Interested people get lost along the way.",
+        score: 15,
+      },
+    ],
+  },
+  {
+    id: "mobile",
+    label: "It works on mobile",
+    phase: "Mobile",
+    phaseHint: "How it feels on a phone",
+    prompt: "How does your website feel on a phone?",
+    helper:
+      "It's where problems show the most and are forgiven the least. Test it on mobile data, not on office Wi-Fi.",
+    look: "Open it on mobile data and try to reach the button with your thumb. Does it load fast? Can you read it without zooming?",
+    options: [
+      {
+        id: "smooth",
+        label: "Fast and comfortable",
+        detail:
+          "It loads in a few seconds on mobile data, text is readable without zooming and buttons are within thumb reach.",
+        score: 100,
+      },
+      {
+        id: "slow",
+        label: "It works, but it's awkward",
+        detail:
+          "It's usable, but it loads slowly, text is too small or buttons are so close together they're easy to mistap.",
+        score: 55,
+      },
+      {
+        id: "broken",
+        label: "It's a problem",
+        detail:
+          "It breaks, overflows or takes so long that people leave. Mobile is where opportunities are lost the most.",
+        score: 15,
       },
     ],
   },

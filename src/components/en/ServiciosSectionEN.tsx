@@ -1,25 +1,6 @@
-"use client";
-
 import TransitionLink from "@/components/TransitionLink";
 import { Globe, ShoppingCart, LayoutDashboard } from "lucide-react";
-import { motion } from "framer-motion";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
-
-const sectionVariants = {
-  hidden: { opacity: 0, y: 64 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
-};
-
-const listVariants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.13, delayChildren: 0.3 } },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.68, ease: EASE } },
-};
+import { revealDelay } from "@/lib/reveal";
 
 const SERVICIOS = [
   {
@@ -47,17 +28,14 @@ const SERVICIOS = [
 
 export default function ServiciosSectionEN() {
   return (
-    <motion.section
+    <section
       id="servicios"
+      data-reveal-group
       className="px-6 py-20 md:px-8 md:py-28"
-      variants={sectionVariants}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.18 }}
     >
-      <div className="mx-auto max-w-[1220px]">
+      <div className="mx-auto max-w-[1156px]">
 
-        <div className="mb-14">
+        <div className="reveal-item mb-14">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#974c67]">
             Services
           </p>
@@ -74,15 +52,18 @@ export default function ServiciosSectionEN() {
           </TransitionLink>
         </div>
 
-        <motion.div className="grid gap-5 md:grid-cols-3" variants={listVariants}>
-          {SERVICIOS.map((s) => {
+        <div className="grid gap-5 md:grid-cols-3">
+          {SERVICIOS.map((s, i) => {
             const Icon = s.icon;
             return (
-              <motion.div
+              <div
                 key={s.titulo}
-                className="rounded-[1.5rem] p-7"
-                style={{ background: s.bg, border: "1px solid rgba(255,255,255,0.7)" }}
-                variants={itemVariants}
+                className="reveal-item rounded-[1.5rem] p-7"
+                style={{
+                  background: s.bg,
+                  border: "1px solid rgba(255,255,255,0.7)",
+                  ...revealDelay(140 + i * 130),
+                }}
               >
                 <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl" style={{ background: "rgba(255,255,255,0.7)" }}>
                   <Icon size={22} style={{ color: s.color }} />
@@ -93,12 +74,12 @@ export default function ServiciosSectionEN() {
                 <p className="mt-2 text-[0.9rem] leading-relaxed text-gray-500">
                   {s.desc}
                 </p>
-              </motion.div>
+              </div>
             );
           })}
-        </motion.div>
+        </div>
 
       </div>
-    </motion.section>
+    </section>
   );
 }

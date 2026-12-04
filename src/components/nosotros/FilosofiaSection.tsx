@@ -148,7 +148,7 @@ export default function FilosofiaSection({ locale }: FilosofiaSectionProps) {
       whileInView="visible"
       viewport={{ once: true, amount: 0.15 }}
     >
-      <div className="mx-auto max-w-[1220px]">
+      <div className="mx-auto max-w-[1156px]">
         <div className="mb-14">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#974c67]">
             {h.eyebrow}

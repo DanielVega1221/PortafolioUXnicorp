@@ -1,63 +1,45 @@
 import { MetadataRoute } from "next";
 
+// Bots we want to read the site. Each `User-Agent` group replaces the `*`
+// group in robots.txt, so they must repeat `Disallow: /api/` themselves.
+const ALLOWED_BOTS = [
+  "GPTBot",
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "ClaudeBot",
+  "Claude-Web",
+  "PerplexityBot",
+  "Google-Extended",
+];
+
+// Scrapers that resell our content without sending traffic back.
+const BLOCKED_BOTS = [
+  "Bytespider",
+  "Amazonbot",
+  "CCBot",
+  "PetalBot",
+  "meta-externalagent",
+];
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/*?s=", "/*?s*"],
+        disallow: ["/api/"],
       },
-      {
-        userAgent: "GPTBot",
+      ...ALLOWED_BOTS.map((userAgent) => ({
+        userAgent,
         allow: "/",
-      },
-      {
-        userAgent: "OAI-SearchBot",
-        allow: "/",
-      },
-      {
-        userAgent: "ChatGPT-User",
-        allow: "/",
-      },
-      {
-        userAgent: "ClaudeBot",
-        allow: "/",
-      },
-      {
-        userAgent: "Claude-Web",
-        allow: "/",
-      },
-      {
-        userAgent: "PerplexityBot",
-        allow: "/",
-      },
-      {
-        userAgent: "Google-Extended",
-        allow: "/",
-      },
-      {
-        userAgent: "Bytespider",
+        disallow: ["/api/"],
+      })),
+      ...BLOCKED_BOTS.map((userAgent) => ({
+        userAgent,
         disallow: "/",
-      },
-      {
-        userAgent: "Amazonbot",
-        disallow: "/",
-      },
-      {
-        userAgent: "CCBot",
-        disallow: "/",
-      },
-      {
-        userAgent: "PetalBot",
-        disallow: "/",
-      },
-      {
-        userAgent: "meta-externalagent",
-        disallow: "/",
-      },
+      })),
     ],
-    sitemap: "https://www.uxnicorp.com.ar/sitemap.xml",
-    host: "https://www.uxnicorp.com.ar",
+    sitemap: "https://uxnicorp.com/sitemap.xml",
+    host: "https://uxnicorp.com",
   };
 }

@@ -32,7 +32,7 @@ export default function CasesFooterCta({ locale }: CasesFooterCtaProps) {
       </div>
       <TransitionLink href={content.href} className="brand-cta-card__btn">
         {content.buttonLabel}
-        <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 13 13" fill="none">
           <path
             d="M2 6.5h9M8 3.5l3 3-3 3"
             stroke="currentColor"

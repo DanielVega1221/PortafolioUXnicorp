@@ -1,18 +1,28 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { Mail } from "lucide-react";
+import { GA_EVENTS, trackConversion, trackEvent } from "@/lib/analytics";
+import TurnstileWidget, { TURNSTILE_ENABLED } from "@/components/TurnstileWidget";
+import CopyEmailButton from "@/components/CopyEmailButton";
+import {
+  clearContactPrefill,
+  consumeContactPrefill,
+  onContactPrefill,
+  scrollToContactFromLink,
+  type ContactPrefill,
+} from "@/lib/contactPrefill";
 
 const GONZALO_WA = "5493834368748";
 const AILIN_WA = "5491123504530";
-const EMAIL = "uxnicorp@gmail.com";
 
 const TIPOS_EN = ["Landing Page", "E-commerce", "Management System", "Not sure yet"];
 
 function LinkedInIcon({ size = 14 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
       <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
     </svg>
   );
@@ -20,7 +30,7 @@ function LinkedInIcon({ size = 14 }: { size?: number }) {
 
 function WhatsAppIcon({ size = 16 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
       <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
     </svg>
   );
@@ -80,43 +90,164 @@ const team = [
   },
 ];
 
-export default function ContactoSectionEN() {
-  const [form, setForm] = useState({ nombre: "", email: "", tipo: "", mensaje: "", website: "" });
+type ContactoSectionENProps = {
+  /**
+   * Context of the page rendering the form. The project type is pre-selected and
+   * the message starts with a line about what the visitor is looking for, so a
+   * service page hands over the conversation already started.
+   */
+  context?: {
+    tipo?: string;
+    mensaje?: string;
+  };
+};
+
+export default function ContactoSectionEN({ context }: ContactoSectionENProps = {}) {
+  const pathname = usePathname();
+  // Page context (e.g. "Management System" on an industry page) seeds the form
+  // on first render. It only fills empty fields, so it never overwrites what the
+  // visitor already wrote.
+  const [form, setForm] = useState(() => ({
+    nombre: "",
+    email: "",
+    tipo: context?.tipo ?? "",
+    mensaje: context?.mensaje ?? "",
+    website: "",
+  }));
   const [sendMode, setSendMode] = useState<"whatsapp" | "email">("whatsapp");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
+  const lastPrefillRef = useRef<string | null>(null);
+
+  // Pull a pre-filled result coming from the UX Score. We never
+  // clobber what the visitor already typed: the result replaces an empty (or
+  // previously pre-filled) message, otherwise it is appended below.
+  useEffect(() => {
+    const apply = (prefill: ContactPrefill) => {
+      setForm((prev) => {
+        const next = { ...prev };
+
+        if (prefill.email && !prev.email) {
+          next.email = prefill.email;
+        }
+
+        if (prefill.mensaje) {
+          const current = prev.mensaje.trim();
+          if (!current || current === lastPrefillRef.current) {
+            next.mensaje = prefill.mensaje;
+          } else if (!current.includes(prefill.mensaje)) {
+            next.mensaje = `${current}\n\n${prefill.mensaje}`;
+          }
+          lastPrefillRef.current = prefill.mensaje;
+        }
+
+        return next;
+      });
+    };
+
+    // Arriving from the UX Score: the result was stored in sessionStorage by
+    // the in-page "I want a full review" button.
+    const stored = consumeContactPrefill();
+    if (stored) {
+      apply(stored);
+    }
+
+    // Native anchor jumps can miss the form (intro lock + deferred layout), so
+    // re-run the scroll once the page is free.
+    if (window.location.hash === "#contacto") {
+      scrollToContactFromLink();
+    }
+
+    return onContactPrefill((prefill) => {
+      apply(prefill);
+      clearContactPrefill();
+    });
+  }, []);
 
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    if (status === "error" || status === "sent") setStatus("idle");
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  function selectSendMode(mode: "whatsapp" | "email") {
+    setSendMode(mode);
+    setStatus("idle");
+    // The captcha only guards the server-side email flow.
+    if (mode === "whatsapp") setTurnstileToken("");
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (form.website) return;
+    if (form.website || status === "sending") return;
+
+    // WhatsApp is a pure handoff: the chat opens with the message prefilled and
+    // nothing is sent to our server. No captcha to solve and no duplicate lead
+    // by email. If the visitor never presses send, there is no lead to record.
     if (sendMode === "whatsapp") {
       const text = `Hi UXNICORP!\nI'm ${form.nombre} (${form.email})\n\nProject: ${
         form.tipo || "Not specified"
-      }\n\n${form.mensaje}`;
+      }\n\n${form.mensaje}\n\nPage: ${pathname}`;
       window.open(
         `https://wa.me/${GONZALO_WA}?text=${encodeURIComponent(text)}`,
         "_blank",
         "noopener,noreferrer"
       );
-    } else {
-      const subject = `Inquiry from ${form.nombre} — ${form.tipo || "Project"}`;
-      const body = `Name: ${form.nombre}\nEmail: ${form.email}\n\nProject type: ${
-        form.tipo || "Not specified"
-      }\n\nMessage:\n${form.mensaje}`;
-      window.open(
-        `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
-        "_self"
-      );
+
+      trackConversion(GA_EVENTS.lead, {
+        method: sendMode,
+        project_type: form.tipo || "unspecified",
+        page: pathname,
+      });
+      return;
+    }
+
+    // Turnstile tokens are single-use: the API rejects a submit without one.
+    if (TURNSTILE_ENABLED && !turnstileToken) return;
+
+    // Email: the route emails the team and sends the visitor a confirmation,
+    // so we wait for the server instead of opening a mail client.
+    setStatus("sending");
+    try {
+      const response = await fetch("/api/contacto", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nombre: form.nombre,
+          email: form.email,
+          tipo: form.tipo,
+          mensaje: form.mensaje,
+          website: form.website,
+          origen: pathname,
+          locale: "en",
+          turnstileToken,
+        }),
+      });
+      const data = (await response.json().catch(() => ({ ok: false }))) as { ok?: boolean };
+      if (!response.ok || !data.ok) throw new Error("send_failed");
+
+      setStatus("sent");
+      trackConversion(GA_EVENTS.lead, {
+        method: sendMode,
+        project_type: form.tipo || "unspecified",
+        page: pathname,
+      });
+    } catch {
+      setStatus("error");
+    } finally {
+      setTurnstileToken("");
+      setTurnstileReset((value) => value + 1);
     }
   }
 
+  // The captcha only blocks the email submit; WhatsApp opens the chat directly.
+  const turnstileBlocked = sendMode === "email" && TURNSTILE_ENABLED && !turnstileToken;
+
   return (
     <section id="contacto" className="px-6 py-20 md:px-8 md:py-28">
-      <div className="mx-auto max-w-[1220px]">
+      <div className="mx-auto max-w-[1156px]">
 
         <div className="mb-14">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#974c67]">
@@ -182,6 +313,7 @@ export default function ContactoSectionEN() {
                       href={`https://wa.me/${p.wa}`}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => trackEvent(GA_EVENTS.whatsapp, { location: "contact_team_en", member: p.name })}
                       style={{
                         display: "flex",
                         alignItems: "center",
@@ -255,14 +387,16 @@ export default function ContactoSectionEN() {
               </div>
               <div>
                 <p style={{ fontSize: "0.62rem", fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "#8a5050", margin: "0 0 0.2rem 0" }}>
-                  Quick questions
+                  Email
                 </p>
-                <a
-                  href={`mailto:${EMAIL}`}
-                  style={{ fontSize: "0.875rem", fontWeight: 600, color: "#111", textDecoration: "none" }}
-                >
-                  {EMAIL}
-                </a>
+                <p style={{ fontSize: "0.875rem", fontWeight: 600, color: "#111", margin: "0 0 0.6rem 0" }}>
+                  Want to send us a proposal?
+                </p>
+                <CopyEmailButton
+                  locale="en"
+                  location="contact_section_en"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#8a5050]/25 bg-white/70 px-3 py-1.5 text-xs font-bold text-[#8a5050] transition-colors hover:bg-white"
+                />
               </div>
             </div>
           </div>
@@ -362,7 +496,7 @@ export default function ContactoSectionEN() {
             >
               <button
                 type="button"
-                onClick={() => setSendMode("whatsapp")}
+                onClick={() => selectSendMode("whatsapp")}
                 style={{
                   flex: 1,
                   display: "flex",
@@ -387,7 +521,7 @@ export default function ContactoSectionEN() {
               </button>
               <button
                 type="button"
-                onClick={() => setSendMode("email")}
+                onClick={() => selectSendMode("email")}
                 style={{
                   flex: 1,
                   display: "flex",
@@ -412,8 +546,17 @@ export default function ContactoSectionEN() {
               </button>
             </div>
 
+            {sendMode === "email" && (
+              <TurnstileWidget
+                onToken={setTurnstileToken}
+                resetSignal={turnstileReset}
+                className="flex min-h-[65px] justify-center"
+              />
+            )}
+
             <button
               type="submit"
+              disabled={status === "sending" || turnstileBlocked}
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -428,7 +571,10 @@ export default function ContactoSectionEN() {
                 fontWeight: 700,
                 fontSize: "0.95rem",
                 border: "none",
-                cursor: "pointer",
+                cursor: status === "sending" || turnstileBlocked
+                  ? "not-allowed"
+                  : "pointer",
+                opacity: status === "sending" || turnstileBlocked ? 0.55 : 1,
                 boxShadow: sendMode === "whatsapp"
                   ? "0 4px 20px rgba(56,154,112,0.28)"
                   : "0 4px 20px rgba(37,99,235,0.28)",
@@ -437,17 +583,34 @@ export default function ContactoSectionEN() {
                 transition: "all 0.18s",
               }}
             >
-              {sendMode === "whatsapp" ? (
+              {status === "sending" ? (
+                <>Sending…</>
+              ) : sendMode === "whatsapp" ? (
                 <><WhatsAppIcon size={18} /> Send via WhatsApp</>
               ) : (
                 <><Mail size={18} /> Send via Email</>
               )}
             </button>
 
-            <p style={{ fontSize: "0.72rem", color: "rgba(0,0,0,0.32)", margin: 0, textAlign: "center" }}>
-              {sendMode === "whatsapp"
-                ? "Your message arrives directly. No middlemen."
-                : "We'll reply to your email within 24 hours."}
+            <p
+              aria-live="polite"
+              style={{
+                fontSize: "0.72rem",
+                color: status === "error" ? "#b42318" : status === "sent" ? "#1e7a4a" : "rgba(0,0,0,0.32)",
+                margin: 0,
+                textAlign: "center",
+                lineHeight: 1.5,
+              }}
+            >
+              {status === "sent" && sendMode === "email"
+                ? "Got it! We'll reply shortly and send you a confirmation email."
+                : status === "error"
+                  ? "We couldn't send your message. Please try again or reach us on WhatsApp."
+                  : turnstileBlocked
+                    ? "Complete the verification to send."
+                    : sendMode === "whatsapp"
+                      ? "Your message arrives directly. No middlemen."
+                      : "We'll reply the same day."}
             </p>
           </form>
 

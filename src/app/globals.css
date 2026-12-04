@@ -20,13 +20,23 @@
 html,
 body {
   max-width: 100vw;
-  font-family: 'Roboto', system-ui, sans-serif;
+  /* `next/font` exposes the real (hashed) family through this variable.
+     Without it the browser looked for a local "Roboto" and silently fell
+     back to the system font, wasting the preloaded web font. */
+  font-family: var(--font-roboto), system-ui, sans-serif;
   background-color: #fdf2f7;
   background-image:
     radial-gradient(ellipse 70% 60% at 20% 30%, rgba(224, 166, 216, 0.38), rgba(224,166,216,0)),
     radial-gradient(ellipse 65% 55% at 80% 20%, rgba(202, 222, 249, 0.72), rgba(202,222,249,0)),
     radial-gradient(ellipse 65% 65% at 60% 85%, rgba(254, 224, 214, 0.72), rgba(254,224,214,0));
   color: #111;
+}
+
+html {
+  /* Reflow: elementos decorativos absolutos que sangran fuera del viewport
+     no deben generar scroll horizontal. `clip` evita romper `position: sticky`
+     (a diferencia de `hidden`). */
+  overflow-x: clip;
 }
 
 body {
@@ -92,6 +102,113 @@ a {
     text-decoration: none;
     white-space: nowrap;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Industry solutions list (servicios pages) */
+  .industry-links {
+    margin-top: 2.5rem;
+  }
+
+  .industry-links__label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #6b7280;
+    margin: 0 0 0.9rem;
+  }
+
+  .industry-links__list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .industry-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 0.9rem 0.8rem 1.35rem;
+    border-radius: 1rem;
+    background: rgba(224, 166, 216, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    text-decoration: none;
+    transition:
+      background 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease,
+      transform 200ms ease;
+  }
+
+  .industry-row:hover {
+    background: rgba(224, 166, 216, 0.5);
+    border-color: rgba(151, 76, 103, 0.25);
+    box-shadow: 0 10px 26px rgba(151, 76, 103, 0.1);
+    transform: translateY(-2px);
+  }
+
+  .industry-row:focus-visible {
+    outline: 2px solid var(--color-pink-ink);
+    outline-offset: 3px;
+  }
+
+  .industry-row__text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 1.25rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .industry-row__name {
+    min-width: 10.5rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #111;
+  }
+
+  .industry-row__tagline {
+    flex: 1 1 14rem;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: #6b7280;
+  }
+
+  .industry-row__arrow {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.65);
+    color: var(--color-pink-ink);
+    transition:
+      background 200ms ease,
+      color 200ms ease,
+      transform 200ms ease;
+  }
+
+  .industry-row:hover .industry-row__arrow {
+    background: var(--color-pink-ink);
+    color: #fff;
+    transform: translateX(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .industry-row,
+  .industry-row__arrow {
+    transition: none;
+  }
+
+  .industry-row:hover,
+  .industry-row:hover .industry-row__arrow {
+    transform: none;
   }
 }
 
@@ -286,4 +403,451 @@ a {
   .caso-card-content {
     grid-template-columns: 1fr;
   }
+}
+
+/*
+ * Reflow (WCAG 1.4.10).
+ *
+ * A anchos muy chicos (equivalente a zoom 200% en un viewport angosto), varios
+ * bloques con `white-space: nowrap` o con el `min-width: auto` implícito de
+ * flex/grid empujaban el ancho del documento más allá del viewport. Estas
+ * reglas son deliberadamente de especificidad cero (`:where`) y sólo actúan
+ * por debajo de 360px, así que no afectan el layout a 320px tampoco a desktop.
+ */
+@media (max-width: 360px) {
+  :where(a, button) {
+    white-space: normal;
+  }
+  :where(main, footer, section, aside, nav, div, ul, ol, li, p, h1, h2, h3, h4, span, a, button, label, fieldset, legend) {
+    min-width: 0;
+  }
+  :where(p, h1, h2, h3, h4, span, a, label, li) {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * Scroll + motion foundations
+ *
+ * `scrollbar-gutter` keeps the page from shifting horizontally when a lock
+ * hides the scrollbar (home intro, future overlays).
+ * ──────────────────────────────────────────────────────────────────────── */
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html.intro-lock,
+html.scroll-locked {
+  overflow: clip;
+}
+
+/* Reveal on scroll (see src/components/RevealEngine.tsx).
+ *
+ * Everything is gated behind `html.reveal-ready`, a class the inline script in
+ * AppShell adds before the first paint. Without that class (JavaScript off,
+ * or no IntersectionObserver) the content is simply visible — the reveal is an
+ * enhancement, never a requirement to read the page.
+ *
+ * `[data-reveal]` and `.reveal` animate themselves; `[data-reveal-group]` is
+ * only an observation target and staggers its `.reveal-item` children through
+ * `--reveal-delay`, which keeps the DOM cheap: one observer hit per section
+ * instead of one per card.
+ */
+html.reveal-ready [data-reveal],
+html.reveal-ready .reveal,
+html.reveal-ready [data-reveal-group] .reveal-item {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-y, 28px), 0);
+  transition:
+    opacity var(--reveal-duration, 0.7s) cubic-bezier(0.22, 1, 0.36, 1)
+      var(--reveal-delay, 0s),
+    transform var(--reveal-duration, 0.7s) cubic-bezier(0.22, 1, 0.36, 1)
+      var(--reveal-delay, 0s);
+}
+
+html.reveal-ready [data-reveal].is-visible,
+html.reveal-ready .reveal.is-visible,
+html.reveal-ready [data-reveal-group].is-visible .reveal-item {
+  opacity: 1;
+  transform: none;
+}
+
+/*
+ * Page transition curtain (see src/components/TransitionProvider.tsx).
+ * Both panels sit off-screen at rest; `data-phase` drives them with CSS only,
+ * so the closed state can never get stuck the way the old JS animation could.
+ */
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+}
+
+.page-curtain[data-phase="closing"] {
+  pointer-events: all;
+}
+
+.page-curtain__panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background: #fce8f0;
+  transition: transform 800ms cubic-bezier(0.76, 0, 0.24, 1);
+  will-change: transform;
+}
+
+.page-curtain__panel--top {
+  top: 0;
+  transform: translate3d(0, -100.5%, 0);
+}
+
+.page-curtain__panel--bottom {
+  bottom: 0;
+  transform: translate3d(0, 100.5%, 0);
+}
+
+.page-curtain[data-phase="closing"] .page-curtain__panel {
+  transform: translate3d(0, 0, 0);
+  transition-duration: 820ms;
+}
+
+.page-curtain__brand {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.page-curtain[data-phase="closing"] .page-curtain__brand {
+  opacity: 1;
+  transition-delay: 420ms;
+}
+
+.page-curtain[data-phase="opening"] .page-curtain__brand {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+.page-curtain__brand img {
+  width: 51px;
+  height: 56px;
+}
+
+.page-curtain__brand span {
+  font-size: 0.55rem;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: #974c67;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * Home intro curtain
+ *
+ * The inline script in AppShell sets `data-intro="show"` before the first
+ * paint (home, desktop, first visit). That is what removes the old flash:
+ * the overlay is there from frame zero instead of covering the hero later.
+ * No JavaScript runs the timeline; it is all CSS.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+.home-intro {
+  display: none;
+}
+
+html[data-intro="show"] .home-intro {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: all;
+}
+
+.home-intro__panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background: #fce8f0;
+  will-change: transform;
+  animation-duration: 560ms;
+  animation-delay: 1100ms;
+  animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+  animation-fill-mode: both;
+}
+
+.home-intro__panel--top {
+  top: 0;
+  animation-name: intro-panel-up;
+}
+
+.home-intro__panel--bottom {
+  bottom: 0;
+  animation-name: intro-panel-down;
+}
+
+.home-intro__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(243, 122, 166, 0.22) 0%,
+    rgba(224, 166, 216, 0.14) 40%,
+    rgba(224, 166, 216, 0) 68%
+  );
+  animation: intro-glow-in 900ms ease-out both;
+}
+
+.home-intro__content {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4rem;
+  animation: intro-content-out 280ms ease-in 1100ms both;
+}
+
+.home-intro__logo {
+  height: 80px;
+  width: auto;
+  animation: intro-logo-in 520ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+}
+
+.home-intro__wordmark {
+  overflow: hidden;
+  line-height: 1;
+}
+
+.home-intro__wordmark span {
+  display: block;
+  font-size: 1.7rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #1a0a10;
+  animation: intro-word-in 520ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+}
+
+.home-intro__tagline {
+  display: block;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: #974c67;
+  animation: intro-fade-up 380ms cubic-bezier(0.22, 1, 0.36, 1) 480ms both;
+}
+
+.home-intro__progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, #f37aa6 0%, #e0a6d8 50%, #cadef9 100%);
+  transform-origin: left center;
+  animation: intro-progress 1100ms linear both;
+}
+
+@keyframes intro-panel-up {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -100.5%, 0); }
+}
+
+@keyframes intro-panel-down {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 100.5%, 0); }
+}
+
+@keyframes intro-glow-in {
+  from { opacity: 0; transform: scale(0.82); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes intro-logo-in {
+  from { opacity: 0; transform: scale(0.86); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes intro-word-in {
+  from { transform: translate3d(0, 110%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes intro-fade-up {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes intro-content-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.03); }
+}
+
+@keyframes intro-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Deferred layout for below-the-fold home sections.
+ *
+ * The first paint only needs the hero, so `content-visibility: auto` lets the
+ * browser skip style/layout/paint for the rest until it approaches the
+ * viewport. That keeps the initial layout small (91 nodes instead of 689) and
+ * is worth ~140 ms of mobile TBT.
+ *
+ * The catch: every deferred block uses `contain-intrinsic-size` as a
+ * placeholder until it is rendered, and the real heights differ (703, 258,
+ * 965, 1124…). If the browser materializes them while the visitor is already
+ * scrolling, the document height changes mid-scroll (10.592 → 10.601 → 10.653
+ * → 10.904 → 10.575 → 11.396 → 11.469 → 10.151 px) and the page visibly
+ * shakes. So the inline bootstrap in AppShell (`deferred-layout-bootstrap`)
+ * adds `home-defer-ready` during idle (or on the first scroll gesture,
+ * whichever comes first) and this override lays the whole page out once, at
+ * the top, before scrolling starts. */
+main.home-defer > section:nth-of-type(n + 2),
+main.home-defer > div.reveal,
+main.home-defer + footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+html.home-defer-ready main.home-defer > section:nth-of-type(n + 2),
+html.home-defer-ready main.home-defer > div.reveal,
+html.home-defer-ready main.home-defer + footer {
+  content-visibility: visible;
+  contain-intrinsic-size: none;
+}
+
+/* Industry cards (home). Hover lives in CSS so the section can stay a server
+   component instead of shipping mouse handlers to the client. */
+.concept-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* FAQ (home). Native `<details>`: no client JS at all, the browser opens the
+   panel. The accent colours arrive per item as custom properties. */
+.faq-item {
+  border-left: 3px solid transparent;
+  transition: background 0.3s ease, border-left-color 0.3s ease;
+}
+
+.faq-item[open] {
+  background: var(--faq-bg);
+  border-left-color: var(--faq-border);
+}
+
+.faq-item__q {
+  color: #111827;
+  transition: color 0.3s ease;
+}
+
+.faq-item[open] .faq-item__q {
+  color: var(--faq-color);
+}
+
+.faq-item__icon {
+  display: inline-block;
+  color: #6b7280;
+  transform: rotate(0deg);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+
+.faq-item[open] .faq-item__icon {
+  color: var(--faq-color);
+  transform: rotate(45deg);
+}
+
+@keyframes faq-panel-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.faq-item[open] .faq-item__panel {
+  animation: faq-panel-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (hover: hover) {
+  .concept-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .concept-card,
+  .concept-card:hover {
+    transition: none;
+    transform: none;
+  }
+
+  .faq-item,
+  .faq-item__q,
+  .faq-item__icon {
+    transition: none;
+  }
+
+  .faq-item[open] .faq-item__panel {
+    animation: none;
+  }
+
+  html.reveal-ready [data-reveal],
+  html.reveal-ready .reveal,
+  html.reveal-ready [data-reveal-group] .reveal-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  html[data-intro="show"] .home-intro {
+    display: none;
+  }
+
+  .home-intro__panel,
+  .home-intro__glow,
+  .home-intro__content,
+  .home-intro__logo,
+  .home-intro__wordmark span,
+  .home-intro__tagline,
+  .home-intro__progress {
+    animation: none !important;
+  }
+
+  .page-curtain__panel {
+    transition-duration: 1ms !important;
+  }
+
+  .page-curtain__brand {
+    transition-duration: 1ms !important;
+  }
+}
+
+
+/* Skip link (WCAG 2.4.1). Server component: the hidden/shown state is pure CSS
+   so the shell does not need a client island for it. */
+.skip-link {
+  transform: translateY(-150%);
+  transition: transform 0.15s ease-out;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
 }

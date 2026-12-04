@@ -1,24 +1,5 @@
-"use client";
-
-import { useState, useCallback, memo, useRef, useLayoutEffect } from "react";
-import { motion } from "framer-motion";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
-
-const sectionVariants = {
-  hidden: { opacity: 0, y: 64 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
-};
-
-const listVariants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.07, delayChildren: 0.28 } },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 32 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
-};
+import type { CSSProperties } from "react";
+import { revealDelay } from "@/lib/reveal";
 
 type FAQItem = {
   q: string;
@@ -128,116 +109,21 @@ const categories: Category[] = [
   },
 ];
 
-type FAQItemProps = {
-  item: FAQItem;
-  id: string;
-  isOpen: boolean;
-  onToggle: (id: string) => void;
-  color: string;
-  bgColor: string;
-  borderColor: string;
-  isLast: boolean;
-};
-
-const FAQItemRow = memo(function FAQItemRow({
-  item, id, isOpen, onToggle, color, bgColor, borderColor, isLast,
-}: FAQItemProps) {
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const el = panelRef.current;
-    if (!el) return;
-    if (isOpen) {
-      el.style.height = `${el.scrollHeight}px`;
-    } else {
-      const timer = setTimeout(() => {
-        el.style.height = "0px";
-      }, 300);
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen]);
-
-  return (
-    <div
-      style={{
-        borderBottom: isLast ? "none" : "1px solid rgba(0,0,0,0.07)",
-        borderLeft: isOpen ? `3px solid ${borderColor}` : "3px solid transparent",
-        background: isOpen ? bgColor : "transparent",
-        transition: "background 0.3s ease, border-left-color 0.3s ease",
-      }}
-    >
-      <button
-        onClick={() => onToggle(id)}
-        className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
-        aria-expanded={isOpen}
-      >
-        <span
-          className="text-[0.95rem] font-semibold leading-snug transition-colors duration-300 md:text-[1rem]"
-          style={{ color: isOpen ? color : "#111827" }}
-        >
-          {item.q}
-        </span>
-        <span
-          className="flex-shrink-0 text-xl font-normal leading-none"
-          style={{
-            display: "inline-block",
-            color: isOpen ? color : "#6b7280",
-            transform: isOpen ? "rotate(45deg)" : "rotate(0deg)",
-            transition: "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease",
-          }}
-        >
-          +
-        </span>
-      </button>
-      <div
-        ref={panelRef}
-        style={{
-          height: "0px",
-          overflow: "hidden",
-        }}
-        aria-hidden={!isOpen}
-      >
-        <div
-          style={{
-            opacity: isOpen ? 1 : 0,
-            transform: isOpen ? "translateY(0)" : "translateY(6px)",
-            transition: "opacity 0.3s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)",
-          }}
-        >
-          <div className="px-6 pb-6 pt-0">
-            {item.a.split("\n\n").map((paragraph, pIdx) => (
-              <p
-                key={pIdx}
-                className="text-sm leading-relaxed text-gray-500"
-                style={{ marginTop: pIdx > 0 ? "0.75rem" : 0 }}
-              >
-                {paragraph}
-              </p>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-});
-
+/**
+ * EN home FAQ. Same approach as the Spanish section: a server component built
+ * on native `<details>/<summary>`, so the questions and answers are plain HTML
+ * instead of a duplicated copy in the client bundle.
+ */
 export default function FAQSectionEN() {
-  const [openId, setOpenId] = useState<string | null>(null);
-
-  const toggle = useCallback((id: string) => setOpenId((prev) => (prev === id ? null : id)), []);
-
   return (
-    <motion.section
+    <section
       id="faq"
+      data-reveal-group
       className="px-6 py-20 md:px-8 md:py-28"
-      variants={sectionVariants}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.1 }}
     >
-      <div className="mx-auto max-w-[1220px]">
+      <div className="mx-auto max-w-[1156px]">
 
-        <div className="mb-14">
+        <div className="reveal-item mb-14">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#974c67]">
             FAQ
           </p>
@@ -250,44 +136,64 @@ export default function FAQSectionEN() {
         </div>
 
         <div className="mx-auto max-w-[860px]">
-          <motion.div
-            className="flex flex-col gap-12"
-            variants={listVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.05 }}
-          >
+          <div className="flex flex-col gap-12">
             {categories.map((cat, catIdx) => (
               <div key={catIdx}>
-                <motion.p
-                  variants={itemVariants}
-                  className="mb-4 text-xs font-semibold uppercase tracking-[0.22em]"
-                  style={{ color: cat.color }}
+                <p
+                  className="reveal-item mb-4 text-xs font-semibold uppercase tracking-[0.22em]"
+                  style={{ color: cat.color, ...revealDelay(catIdx * 80) }}
                 >
                   {cat.label}
-                </motion.p>
+                </p>
 
                 <div className="rounded-2xl border border-gray-200/70 overflow-hidden">
                   {cat.items.map((item, itemIdx) => (
-                    <FAQItemRow
-                      key={`${catIdx}-${itemIdx}`}
-                      item={item}
-                      id={`${catIdx}-${itemIdx}`}
-                      isOpen={openId === `${catIdx}-${itemIdx}`}
-                      onToggle={toggle}
-                      color={cat.color}
-                      bgColor={cat.bgColor}
-                      borderColor={cat.borderColor}
-                      isLast={itemIdx === cat.items.length - 1}
-                    />
+                    <details
+                      key={itemIdx}
+                      className="faq-item group"
+                      style={
+                        {
+                          borderBottom:
+                            itemIdx === cat.items.length - 1
+                              ? "none"
+                              : "1px solid rgba(0,0,0,0.07)",
+                          "--faq-color": cat.color,
+                          "--faq-bg": cat.bgColor,
+                          "--faq-border": cat.borderColor,
+                        } as CSSProperties
+                      }
+                    >
+                      <summary className="flex w-full cursor-pointer list-none select-none items-center justify-between gap-4 px-6 py-5 text-left [&::-webkit-details-marker]:hidden">
+                        <span className="faq-item__q text-[0.95rem] font-semibold leading-snug md:text-[1rem]">
+                          {item.q}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="faq-item__icon flex-shrink-0 text-xl font-normal leading-none"
+                        >
+                          +
+                        </span>
+                      </summary>
+                      <div className="faq-item__panel px-6 pb-6 pt-0">
+                        {item.a.split("\n\n").map((paragraph, pIdx) => (
+                          <p
+                            key={pIdx}
+                            className="text-sm leading-relaxed text-gray-500"
+                            style={{ marginTop: pIdx > 0 ? "0.75rem" : 0 }}
+                          >
+                            {paragraph}
+                          </p>
+                        ))}
+                      </div>
+                    </details>
                   ))}
                 </div>
               </div>
             ))}
-          </motion.div>
+          </div>
         </div>
 
       </div>
-    </motion.section>
+    </section>
   );
 }
