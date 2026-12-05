@@ -391,7 +391,7 @@ export default function ContactoForm({ context }: ContactoFormProps = {}) {
 
       <button
         type="submit"
-        disabled={status === "sending" || turnstileBlocked}
+        disabled={status === "sending" || turnstileBlocked || (sendMode === "email" && status === "sent")}
         style={{
           display: "flex",
           alignItems: "center",
@@ -399,27 +399,33 @@ export default function ContactoForm({ context }: ContactoFormProps = {}) {
           gap: "0.55rem",
           padding: "0.9rem 2rem",
           borderRadius: "0.875rem",
-          background: sendMode === "whatsapp"
-            ? "linear-gradient(135deg, #389a70 0%, #287a54 100%)"
-            : "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
+          background: status === "sent" && sendMode === "email"
+            ? "linear-gradient(135deg, #2e9b5a 0%, #237a47 100%)"
+            : sendMode === "whatsapp"
+              ? "linear-gradient(135deg, #389a70 0%, #287a54 100%)"
+              : "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
           color: "#fff",
           fontWeight: 700,
           fontSize: "0.95rem",
           border: "none",
-          cursor: status === "sending" || turnstileBlocked
+          cursor: (status === "sending" || turnstileBlocked || (sendMode === "email" && status === "sent"))
             ? "not-allowed"
             : "pointer",
-          opacity: status === "sending" || turnstileBlocked ? 0.55 : 1,
-          boxShadow: sendMode === "whatsapp"
-            ? "0 4px 20px rgba(56,154,112,0.28)"
-            : "0 4px 20px rgba(37,99,235,0.28)",
+          opacity: (status === "sending" || turnstileBlocked) ? 0.55 : 1,
+          boxShadow: status === "sent" && sendMode === "email"
+            ? "0 4px 20px rgba(46,155,90,0.28)"
+            : sendMode === "whatsapp"
+              ? "0 4px 20px rgba(56,154,112,0.28)"
+              : "0 4px 20px rgba(37,99,235,0.28)",
           letterSpacing: "-0.01em",
           fontFamily: "inherit",
           transition: "all 0.18s",
         }}
       >
         {status === "sending" ? (
-          <>Enviando…</>
+          <>Enviando?</>
+        ) : status === "sent" && sendMode === "email" ? (
+          <>Consulta enviada ?</>
         ) : sendMode === "whatsapp" ? (
           <><WhatsAppIcon size={18} /> Enviar por WhatsApp</>
         ) : (
