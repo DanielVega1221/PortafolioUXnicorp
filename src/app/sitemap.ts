@@ -135,7 +135,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...industriaUrls,
     { url: `${base}/conceptos/arquitectura`, changeFrequency: "yearly", priority: 0.5 },
     { url: `${base}/conceptos/gastronomia`, changeFrequency: "yearly", priority: 0.5 },
-    { url: `${base}/politica-de-privacidad`, changeFrequency: "yearly", priority: 0.3 },
+    // Privacy policies are intentionally noindex; keeping them out of the sitemap
+    // avoids GSC "Excluded by a noindex tag" conflicts.
     { url: `${base}/en`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${base}/en/casos`, lastModified: new Date(latestCaso), changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/en/servicios`, changeFrequency: "monthly", priority: 0.8 },
@@ -152,6 +153,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...industriaEnUrls,
     { url: `${base}/en/conceptos/arquitectura`, changeFrequency: "yearly", priority: 0.5 },
     { url: `${base}/en/conceptos/gastronomia`, changeFrequency: "yearly", priority: 0.5 },
-    { url: `${base}/en/privacy-policy`, changeFrequency: "yearly", priority: 0.3 },
   ];
 }
