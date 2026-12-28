@@ -47,6 +47,10 @@ export function AppShell({
           name="google-site-verification"
           content="siC-CWVYr84oI1ktEEacAFXJA-8_t2YAxGanTzpisnw"
         />
+        <meta
+          name="business-profile-verification"
+          content="sCUIZneQ0XEcXDJBQa7pypA5nZY4TH-_xQQqSUBkze0"
+        />
         {/*
           These three bootstraps must run during HTML parsing, before the first
           paint. `next/script` with `beforeInteractive` is not enough here: in
